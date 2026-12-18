@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Runtime.Intrinsics.X86;
 using System.Security.Principal;
@@ -6,6 +7,7 @@ using System.Windows.Input;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CSLHandheldReader_C_Sharp_MAUIAPP.Models;
+using CSLHandheldReader_C_Sharp_MAUIAPP.Services;
 using CSLibrary;
 using CSLibrary.Structures;
 
@@ -13,11 +15,16 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 {
     public class ViewModelInventory : ObservableObject
     {
+        private readonly IMauiDialogService _dialogService;
+
         public ICommand OnStartInventoryButtonCommand { protected set; get; }
         public ICommand OnClearButtonCommand { protected set; get; }
         public ICommand OnHEXButtonCommand { protected set; get; }
         public ICommand OnUPCButtonommand { protected set; get; }
         public ICommand OnSGTINButtonCommand { protected set; get; }
+        public ICommand OnSendDataCommand { protected set; get; }
+        public ICommand OnShareDataCommand { protected set; get; }
+        public ICommand OnSaveDataCommand { protected set; get; }
         public string EPCHeaderText { get; private set; }
         public string RSSIHeaderText { get; private set; }
         public ObservableCollection<TagInfo> TagsInfo { get; private set; }
@@ -42,13 +49,18 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         uint _newTagPerSecond = 0;
         int _displayFormat = 0; // Display format, 0=HEX, 1=UPC, 2=GTIN
 
-        public ViewModelInventory()
+        public ViewModelInventory(IMauiDialogService dialogService)
         {
+            _dialogService = dialogService ?? new MauiDialogService();
+
             OnStartInventoryButtonCommand = new Command(StartInventoryClick);
             OnClearButtonCommand = new Command(ClearClick);
             OnHEXButtonCommand = new Command(HEXButtonClick);
             OnUPCButtonommand = new Command(UPCButtonClick);
             OnSGTINButtonCommand = new Command(SGTINButtonClick);
+            OnSendDataCommand = new Command(SendDataClick);
+            OnShareDataCommand = new Command(ShareDataClick);
+            OnSaveDataCommand = new Command(SaveDataClick);
 
             TagsInfo = new ObservableCollection<TagInfo>();
             EPCHeaderText = "EPC";
@@ -124,8 +136,10 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 GlobalVariable._config.RFID_FixedQParms.toggleTarget = GlobalVariable._config.RFID_ToggleTarget ? 1U : 0;
                 GlobalVariable._reader.rfid.SetFixedQParms(GlobalVariable._config.RFID_FixedQParms);
             }
+            */
 
-            // Select Criteria filter
+            // Select Criteria filter (the RFID Filter page stores these values, they must be
+            // applied before the inventory starts, the same way the legacy application did)
             if (GlobalVariable._PREFILTER_Enable)
             {
                 GlobalVariable._reader.rfid.Options.TagRanging.flags |= CSLibrary.Constants.SelectFlags.SELECT;
@@ -149,7 +163,6 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             }
 
             GlobalVariable._reader.rfid.SetRSSIdBmFilter(GlobalVariable._RSSIFILTER_Type, GlobalVariable._RSSIFILTER_Option, GlobalVariable._RSSIFILTER_Threshold_dBm);
-            */
 
             GlobalVariable._reader.rfid.Options.TagRanging.multibanks = 0;
             GlobalVariable._reader.rfid.Options.TagRanging.compactmode = true;
@@ -261,14 +274,160 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
         private void ClearClick()
         {
-/*            InvokeOnMainThread(() =>
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                lock (TagInfoList)
+                lock (TagsInfo)
                 {
-                    ClearClickImmediately();
+                    TagsInfo.Clear();
+
+                    // The lookup table holds the index of every EPC inside TagsInfo. It has to
+                    // be cleared together with the list, otherwise the next tag would be
+                    // treated as a known one and would be written to a stale index.
+                    TagInfoListSpeedup.Clear();
+                    TagInfoListSpeedup1.Clear();
                 }
             });
-*/        }
+        }
+
+        /// <summary>
+        /// Uploads the scanned tags to the configured cloud server.
+        /// </summary>
+        private async void SendDataClick()
+        {
+            if (TagsInfo.Count == 0)
+            {
+                await _dialogService.ShowAlertAsync("No tag data to send!", "Cloud Server", "OK");
+                return;
+            }
+
+            var config = GlobalVariable._config;
+
+            if (config == null)
+            {
+                await _dialogService.ShowAlertAsync("Reader NOT connected\n\nPlease connect to reader first!!!", "Reader Not Connected", "OK");
+                return;
+            }
+
+            if (!config.RFID_SavetoCloud)
+            {
+                await _dialogService.ShowAlertAsync("Save to cloud is turned off.", "Cloud Server", "OK");
+                return;
+            }
+
+            var json = InventoryDataService.BuildJson(BuildCloudHeader());
+
+            // The "Params" protocol sends the payload in the query string, the "Body" protocol
+            // sends it as the request body.
+            var result = await InventoryDataService.PostToCloudAsync(config.RFID_IPAddress, json, config.RFID_CloudProtocol != 0);
+
+            await _dialogService.ShowAlertAsync(result.Message, "Cloud Server", "OK");
+        }
+
+        /// <summary>
+        /// Shares the scanned tags through the share sheet of the operating system.
+        /// </summary>
+        private async void ShareDataClick()
+        {
+            if (TagsInfo.Count == 0)
+            {
+                await _dialogService.ShowAlertAsync("No tag data to share!", "Share", "OK");
+                return;
+            }
+
+            var format = GlobalVariable._config?.RFID_ShareFormat ?? InventoryDataService.FormatJson;
+
+            var (text, title) = BuildExportContent(format);
+
+            try
+            {
+                await Share.RequestAsync(text, title);
+            }
+            catch (Exception ex)
+            {
+                await _dialogService.ShowAlertAsync("Fail to share the data !!!!!" + Environment.NewLine + ex.Message, "Share", "OK");
+            }
+        }
+
+        /// <summary>
+        /// Writes the scanned tags to a file.
+        /// </summary>
+        private async void SaveDataClick()
+        {
+            if (TagsInfo.Count == 0)
+            {
+                await _dialogService.ShowAlertAsync("No tag data to save!", "Save", "OK");
+                return;
+            }
+
+            var format = GlobalVariable._config?.RFID_ShareFormat ?? InventoryDataService.FormatJson;
+
+            var (text, _) = BuildExportContent(format);
+
+            var fileName = "InventoryData-" + DateTime.Now.ToString("yyyyMMddHHmmss") + "." + InventoryDataService.GetFileExtension(format);
+
+            var path = await InventoryDataService.WriteFileAsync(fileName, text);
+
+            if (path == null)
+            {
+                await _dialogService.ShowAlertAsync("Fail to save the file !!!!!", "Save", "OK");
+                return;
+            }
+
+            await _dialogService.ShowAlertAsync("File saved : " + path, "Save", "OK");
+        }
+
+        /// <summary>
+        /// The cloud payload header of the scanned tags.
+        /// </summary>
+        private CloudDataHeader BuildCloudHeader()
+        {
+            var header = InventoryDataService.BuildHeader((ushort)TagsInfo.Count);
+
+            foreach (var item in TagsInfo)
+            {
+                header.tags.Add(new CloudDataDetail
+                {
+                    pc = item.PC.ToString("X4"),
+                    epc = item.EPC,
+                    timeOfRead = item.timeOfRead.ToString("yyyy/MM/dd HH:mm:ss.fff"),
+                    timeZone = item.timeOfRead.ToString("zzz")
+                });
+            }
+
+            return header;
+        }
+
+        /// <summary>
+        /// The payload of the scanned tags in the requested format, together with the title of
+        /// the share sheet.
+        /// </summary>
+        private (string Text, string Title) BuildExportContent(int format)
+        {
+            var details = new List<CloudDataDetail>();
+
+            foreach (var item in TagsInfo)
+            {
+                details.Add(new CloudDataDetail
+                {
+                    pc = item.PC.ToString("X4"),
+                    epc = item.EPC,
+                    timeOfRead = item.timeOfRead.ToString("yyyy/MM/dd HH:mm:ss.fff"),
+                    timeZone = item.timeOfRead.ToString("zzz")
+                });
+            }
+
+            switch (format)
+            {
+                case InventoryDataService.FormatCsv:
+                    return (InventoryDataService.BuildCsv(details), InventoryDataService.GetShareTitle(format, "tags list"));
+
+                case InventoryDataService.FormatExcelCsv:
+                    return (InventoryDataService.BuildExcelCsv(details), InventoryDataService.GetShareTitle(format, "tags list"));
+
+                default:
+                    return (InventoryDataService.BuildJson(BuildCloudHeader()), InventoryDataService.GetShareTitle(format, "tags list"));
+            }
+        }
 
         void TagInventoryEvent(object sender, CSLibrary.Events.OnAsyncCallbackEventArgs e)
         {

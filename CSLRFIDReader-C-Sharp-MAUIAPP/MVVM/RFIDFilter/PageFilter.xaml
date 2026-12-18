@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:views="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views"
+            x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageFilter"
+            Title="RFID Filter">
+
+    <!--
+        This is the MAUI port of the legacy Xamarin.Forms PageFilter tabbed page.
+        The legacy page hosted PagePreFilter and PageRSSIFilter, the PagePostFilter tab was
+        commented out and is kept commented out here so that both applications show the same
+        tabs. The PostFilter page is still ported (PagePostFilter) so that the tab can be
+        enabled without any further work.
+    -->
+    <views:PagePreFilter />
+    <!-- <views:PagePostFilter /> -->
+    <views:PageRSSIFilter />
+
+</TabbedPage>

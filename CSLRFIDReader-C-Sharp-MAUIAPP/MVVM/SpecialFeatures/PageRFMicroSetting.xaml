@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelRFMicroSetting"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageRFMicroSetting"
+             Title="Temp/Humidity Configuration">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross PageRFMicroSetting page.
+        - The state of the page is kept by the view model: every button shows an action sheet
+          through a command of the view model, the entries are bound two way.
+        - The options of the S3 tag and the dry/wet threshold are only shown when they apply.
+    -->
+    <ScrollView>
+
+        <StackLayout Padding="10, 10, 10, 0">
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Tag Type" WidthRequest="100" VerticalOptions="Center" />
+                <Button x:Name="buttonTagType" Text="{Binding TagTypeText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectTagTypeCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Power" WidthRequest="100" VerticalOptions="Center" />
+                <Button x:Name="buttonPower" Text="{Binding PowerText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectPowerCommand}" />
+            </StackLayout>
+
+            <StackLayout IsVisible="False" Orientation="Horizontal">
+                <Label Text="Target" WidthRequest="100" VerticalOptions="Center" />
+                <Button x:Name="buttonTarget" Text="{Binding TargetText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectTargetCommand}" />
+            </StackLayout>
+
+            <StackLayout x:Name="stackLayoutS3Options" IsVisible="{Binding S3OptionsVisible}">
+                <StackLayout Orientation="Horizontal">
+                    <Label Text="Indicators Profile" WidthRequest="100" VerticalOptions="Center" />
+                    <Button x:Name="buttonIndicatorsProfile" Text="{Binding IndicatorsProfileText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectIndicatorsProfileCommand}" />
+                </StackLayout>
+
+                <StackLayout Orientation="Horizontal">
+                    <Label Text="Sensor Type" WidthRequest="100" VerticalOptions="Center" />
+                    <Button x:Name="buttonSensorType" Text="{Binding SensorTypeText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectSensorTypeCommand}" />
+                </StackLayout>
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Measurement Unit" WidthRequest="100" VerticalOptions="Center" />
+                <Button x:Name="buttonSensorUnit" Text="{Binding SensorUnitText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectSensorUnitCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="OCRSSI" WidthRequest="65" VerticalOptions="Center" />
+
+                <StackLayout Orientation="Horizontal" HorizontalOptions="FillAndExpand">
+                    <Label Text="Min" WidthRequest="35" VerticalOptions="Center" />
+                    <Entry x:Name="entryMinOCRSSI" Text="{Binding MinOCRSSIText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+                </StackLayout>
+
+                <StackLayout Orientation="Horizontal" HorizontalOptions="FillAndExpand">
+                    <Label Text="Max" WidthRequest="35" VerticalOptions="Center" />
+                    <Entry x:Name="entryMaxOCRSSI" Text="{Binding MaxOCRSSIText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+                </StackLayout>
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Color Threshold" WidthRequest="100" VerticalOptions="Center" />
+                <Button x:Name="buttonThresholdComparison" Text="{Binding ThresholdComparisonText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectThresholdComparisonCommand}" />
+                <Entry x:Name="entryThresholdValue" Text="{Binding ThresholdValueText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" VerticalOptions="Center" />
+                <Button x:Name="buttonThresholdColor" Text="{Binding ThresholdColorText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectThresholdColorCommand}" />
+            </StackLayout>
+
+            <StackLayout x:Name="stacklayoutWetDryThreshold" Orientation="Horizontal" IsVisible="{Binding WetDryThresholdVisible}">
+                <Label Text="Dry/Wet Threshold" WidthRequest="100" VerticalOptions="Center" />
+                <Entry x:Name="entryWetDryThreshold" Text="{Binding WetDryThresholdText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Button Text=" Tag NickName(View Only) " Command="{Binding NicknameButtonCommand}" HorizontalOptions="End" BackgroundColor="#C3C3C3" TextColor="Black" />
+            <Button x:Name="buttonOK" Text="OK" FontSize="Large" Command="{Binding OKButtonClickedCommand}" HorizontalOptions="FillAndExpand" BackgroundColor="#C3C3C3" TextColor="Black" />
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

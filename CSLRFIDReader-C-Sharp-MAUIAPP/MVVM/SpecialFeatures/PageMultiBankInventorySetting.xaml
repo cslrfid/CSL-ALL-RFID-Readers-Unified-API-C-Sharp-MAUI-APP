@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelMultiBankInventorySetting"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageMultiBankInventorySetting"
+             Title="Multi Bank Inventory">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross PageMultiBankInventorySetting page.
+        - The switches and the entries bind to the properties of the view model, the bank of an
+        extra bank is selected with a command that shows an action sheet.
+        - The page only holds the view model and the lifecycle: it forwards the appearing and
+        disappearing of the page to the view model and creates the view model there, exactly like
+        the other pages of the application.
+    -->
+    <StackLayout Padding="10, 20, 0, 0">
+
+        <Label Text="Multi Bank Inventory" VerticalOptions="Center" HorizontalOptions="Center" HeightRequest="50" />
+
+        <StackLayout Orientation="Horizontal">
+            <Switch x:Name="switchMultiBank1Enable" IsToggled="{Binding SwitchMultiBank1Enable, Mode=TwoWay}" />
+            <Label Text="First Extra Bank" VerticalOptions="Start" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Label Text="Bank " WidthRequest="60" VerticalOptions="Center" />
+            <Button x:Name="buttonBank1" Text="{Binding EntryBank1, Mode=TwoWay}" HorizontalOptions="FillAndExpand" Command="{Binding SelectBank1Command}" TextColor="Black" BackgroundColor="#C3C3C3" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Label Text="Offset " WidthRequest="60" VerticalOptions="Center" />
+            <Entry x:Name="entryOffset1" Text="{Binding EntryOffset1, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Label Text="Word Count" WidthRequest="60" VerticalOptions="Center" />
+            <Entry x:Name="entryCount1" Text="{Binding EntryCount1, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Switch x:Name="switchMultiBank2Enable" IsToggled="{Binding SwitchMultiBank2Enable, Mode=TwoWay}" />
+            <Label Text="Second Extra Bank" VerticalOptions="Start" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Label Text="Bank " WidthRequest="60" VerticalOptions="Center" />
+            <Button x:Name="buttonBank2" Text="{Binding EntryBank2, Mode=TwoWay}" HorizontalOptions="FillAndExpand" Command="{Binding SelectBank2Command}" TextColor="Black" BackgroundColor="#C3C3C3" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Label Text="Offset " WidthRequest="60" VerticalOptions="Center" />
+            <Entry x:Name="entryOffset2" Text="{Binding EntryOffset2, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+        </StackLayout>
+
+        <StackLayout Orientation="Horizontal">
+            <Label Text="Word Count" WidthRequest="60" VerticalOptions="Center" />
+            <Entry x:Name="entryCount2" Text="{Binding EntryCount2, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+        </StackLayout>
+
+        <Button Text="OK" FontSize="Large" HorizontalOptions="FillAndExpand" BackgroundColor="#C3C3C3" Command="{Binding OKButtonClickedCommand}" TextColor="Black" />
+
+    </StackLayout>
+
+</ContentPage>

@@ -4,7 +4,7 @@
              xmlns:viewModels="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
              x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageDeviceList"
              x:Name="DevicePage"
-             Title="Connect Reader">
+             Title="CSL Unified API Demo">
 
     <ContentPage.Behaviors>
         <!--<mct:EventToCommandBehavior Command="{Binding AppearingCommand}" EventName="Appearing" />
@@ -58,16 +58,31 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>
             <RowDefinition Height="Auto"></RowDefinition>
             <RowDefinition Height="Auto"></RowDefinition>
         </Grid.RowDefinitions>
 
+        <!-- Search scope -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,*"
+              Padding="10,5">
+            <Label Text="Search:"
+                   FontSize="14"
+                   TextColor="Gray"
+                   VerticalTextAlignment="Center" />
+            <Picker Grid.Column="1"
+                    ItemsSource="{Binding SearchScopeLabels}"
+                    SelectedIndex="{Binding SelectedSearchScopeIndex, Mode=TwoWay}"
+                    Title="The interface of the reader search" />
+        </Grid>
+
         <!-- Bluetooth state warning -->
-        <StackLayout Grid.Row="0" 
+        <StackLayout Grid.Row="1" 
                      BackgroundColor="#FF6969" 
                      Padding="10" 
-                     IsVisible="{Binding IsStateOn, Converter={StaticResource InvertedBoolConverter}}">
+                     IsVisible="{Binding IsBluetoothWarningVisible}">
             <Label Text="{Binding StateText}" 
                    FontSize="18" 
                    HorizontalTextAlignment="Center"
@@ -75,7 +90,7 @@
         </StackLayout>
 
         <!-- Device list -->
-        <ListView Grid.Row="1" 
+        <ListView Grid.Row="2" 
                   ItemsSource="{Binding Devices}" 
                   SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
                   IsPullToRefreshEnabled="true"
@@ -85,7 +100,13 @@
         </ListView>
 
         <!-- Information labels -->
-        <StackLayout Grid.Row="2" Padding="10">
+        <StackLayout Grid.Row="3" Padding="10">
+            <Label Text="CSL Unified API connects to CSL handheld readers AND CSL intelligent fixed readers (note:CSL intelligent fixed readers must be set to access mode = CSL Unified API" 
+                   HorizontalOptions="Center"
+                   FontSize="12"
+                   TextColor="Gray"/>
+        </StackLayout>
+        <!--<StackLayout Grid.Row="3" Padding="10">
             <Label Text="For CS108, Bluetooth 4.0 or 5.0 Phone" 
                    HorizontalOptions="Center"
                    FontSize="12"
@@ -94,10 +115,10 @@
                    HorizontalOptions="Center"
                    FontSize="12"
                    TextColor="Gray"/>
-        </StackLayout>
+        </StackLayout>-->
 
         <!-- Control buttons -->
-        <StackLayout Grid.Row="3" 
+        <StackLayout Grid.Row="4" 
                      Orientation="Horizontal" 
                      Padding="10"
                      HorizontalOptions="Center">

@@ -1,4 +1,6 @@
 using CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels;
+using CSLHandheldReader_C_Sharp_MAUIAPP.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views
 {
@@ -7,9 +9,12 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views
         public PageMainMenu()
         {
             InitializeComponent();
-            
+
+            // Get the dialog service from the dependency injection container
+            var dialogService = Handler?.MauiContext?.Services.GetService<IMauiDialogService>() ?? new MauiDialogService();
+
             // Set the BindingContext to the ViewModel
-            this.BindingContext = new ViewModelMainMenu();
+            this.BindingContext = new ViewModelMainMenu(dialogService);
         }
 
         protected override void OnAppearing()
@@ -43,12 +48,6 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views
 
             // Toggle visibility for all layout grids
             ToggleLayoutVisibility(isLandscape);
-
-            // Update app version format in ViewModel
-            if (this.BindingContext is ViewModelMainMenu viewModel)
-            {
-                viewModel.UpdateAppVersionForOrientation(isLandscape);
-            }
         }
 
         private void ToggleLayoutVisibility(bool isLandscape)

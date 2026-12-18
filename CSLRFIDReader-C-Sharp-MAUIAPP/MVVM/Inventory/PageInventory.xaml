@@ -58,10 +58,17 @@
             </Grid>
 
             <Grid HeightRequest="50">
-                <Button Text="Clear" FontSize="Large" Command="{Binding OnClearButtonCommand}" HorizontalOptions="Start" />
-                <Button Text="Send" FontSize="Large" Command="{Binding OnSendDataCommand}" HorizontalOptions="Center" />
-                <Button Text="Share" FontSize="Large" Command="{Binding OnShareDataCommand}" HorizontalOptions="Center" />
-                <Button Text="Save" FontSize="Large" Command="{Binding OnSaveDataCommand}" HorizontalOptions="End" />
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Text="Clear" FontSize="Large" Command="{Binding OnClearButtonCommand}" />
+                <Button Grid.Column="1" Text="Send" FontSize="Large" Command="{Binding OnSendDataCommand}" />
+                <Button Grid.Column="2" Text="Share" FontSize="Large" Command="{Binding OnShareDataCommand}" />
+                <Button Grid.Column="3" Text="Save" FontSize="Large" Command="{Binding OnSaveDataCommand}" />
             </Grid>
 
             <Grid>

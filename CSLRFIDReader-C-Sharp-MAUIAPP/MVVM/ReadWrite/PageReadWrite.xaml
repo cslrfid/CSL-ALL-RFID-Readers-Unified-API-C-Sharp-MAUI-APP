@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelReadWrite"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageReadWrite"
+             Title="Read Write">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms PageReadWrite page.
+        - The entries of the PC and of the EPC validate their content while the user types.
+          MAUI has no command equivalent for the text changed event of an entry, therefore the
+          validation is forwarded by the code behind of the page to the view model.
+        - The offset and the length of the TID, the user and the free selectable bank are
+          edited with a prompt, they are therefore shown as tappable captions.
+    -->
+    <ScrollView>
+        <StackLayout Padding="5,3,5,0">
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Selected Bank" WidthRequest="100" VerticalOptions="Center" />
+                <Button Text="{Binding SelectedBankText}"
+                        HorizontalOptions="FillAndExpand"
+                        Command="{Binding SelectBankCommand}"
+                        TextColor="Black"
+                        BackgroundColor="#C3C3C3" />
+            </StackLayout>
+
+            <Label Text="Selected Mask" />
+            <Entry Text="{Binding SelectedMask, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Access PWD" WidthRequest="70" />
+                <Entry Text="{Binding AccessPassword, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsPcSelected, Mode=TwoWay}" />
+                <Label Text="PC" WidthRequest="80" VerticalOptions="Center" />
+                <Entry x:Name="entryPC"
+                       Text="{Binding PcValue, Mode=TwoWay}"
+                       HorizontalOptions="FillAndExpand"
+                       TextChanged="OnEntryPcTextChanged"
+                       Unfocused="OnEntryPcUnfocused" />
+                <Label Text="{Binding PcStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="{Binding EpcLengthText}" VerticalOptions="Center" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsEpcSelected, Mode=TwoWay}" />
+                <Label Text="EPC" WidthRequest="80" VerticalOptions="Center" />
+                <Label Text="{Binding EpcStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <Entry x:Name="entryEPC"
+                   Text="{Binding EpcValue, Mode=TwoWay}"
+                   TextColor="{Binding EpcTextColor}"
+                   TextChanged="OnEntryEpcTextChanged"
+                   Unfocused="OnEntryEpcUnfocused"
+                   HorizontalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsAccPwdSelected, Mode=TwoWay}" />
+                <Label Text="ACC PWD" WidthRequest="80" VerticalOptions="Center" />
+                <Entry Text="{Binding AccPwdValue, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+                <Label Text="{Binding AccPwdStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsKillPwdSelected, Mode=TwoWay}" />
+                <Label Text="KILL PWD" WidthRequest="80" VerticalOptions="Center" />
+                <Entry Text="{Binding KillPwdValue, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+                <Label Text="{Binding KillPwdStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsTidUidSelected, Mode=TwoWay}" />
+                <StackLayout Orientation="Horizontal">
+                    <Label Text="TID-UID" WidthRequest="80" HorizontalOptions="FillAndExpand" VerticalOptions="Center" />
+
+                    <Label Text="{Binding TidOffsetText}" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TidOffsetTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Label Text="{Binding TidWordText}" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TidWordTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </StackLayout>
+
+                <Label Text="{Binding TidUidStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <Entry Text="{Binding TidUidValue, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsUserSelected, Mode=TwoWay}" />
+
+                <StackLayout Orientation="Horizontal">
+                    <Label Text="USER" WidthRequest="80" HorizontalOptions="FillAndExpand" VerticalOptions="Center" />
+
+                    <Label Text="{Binding UserOffsetText}" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding UserOffsetTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Label Text="{Binding UserWordText}" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding UserWordTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </StackLayout>
+
+                <Label Text="{Binding UserStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <Editor Text="{Binding UserValue, Mode=TwoWay}" VerticalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Switch IsToggled="{Binding IsMultiSelected, Mode=TwoWay}" />
+
+                <StackLayout Orientation="Horizontal">
+                    <Label Text="{Binding MultiBankText}" WidthRequest="80" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding MultiBankTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Label Text="{Binding MultiOffsetText}" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding MultiOffsetTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                    <Label Text="{Binding MultiWordText}" TextColor="Blue" HorizontalOptions="FillAndExpand" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding MultiWordTappedCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </StackLayout>
+
+                <Label Text="{Binding MultiStatus}" WidthRequest="30" HorizontalOptions="End" VerticalOptions="Center" />
+            </StackLayout>
+
+            <Entry Text="{Binding MultiValue, Mode=TwoWay}" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Text="Read" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding ReadButtonCommand}" />
+                <Button Grid.Column="1" Text="Write" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding WriteButtonCommand}" />
+            </Grid>
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

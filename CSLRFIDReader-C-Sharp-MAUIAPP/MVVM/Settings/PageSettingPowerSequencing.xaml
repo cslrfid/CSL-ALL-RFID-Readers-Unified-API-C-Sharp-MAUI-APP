@@ -20,11 +20,11 @@
                 <Label Text="DWell Time" HorizontalOptions="FillAndExpand" />
             </StackLayout>
 
-            <ItemsControl ItemsSource="{Binding Levels}">
-                <ItemsControl.ItemsLayout>
+            <CollectionView ItemsSource="{Binding Levels}">
+                <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
-                </ItemsControl.ItemsLayout>
-                <ItemsControl.ItemTemplate>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="local:PowerSequencingLevel">
                         <StackLayout Orientation="Horizontal" IsVisible="{Binding IsVisible}">
                             <Label Text="{Binding Title}"  VerticalOptions="Start" MinimumWidthRequest="150" />
@@ -32,8 +32,8 @@
                             <Entry Text="{Binding Dwell}" HorizontalOptions="FillAndExpand" />
                         </StackLayout>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
 
             <Button Text="SAVE" FontSize="Large" HorizontalOptions="FillAndExpand" BackgroundColor="#C3C3C3" Command="{Binding SaveCommand}" TextColor="Black" />
 

@@ -9,6 +9,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         Task ShowAlertAsync(string message, string title = "Alert", string buttonText = "OK");
         Task<bool> ShowConfirmAsync(string message, string title = "Confirm", string acceptText = "OK", string cancelText = "Cancel");
         Task<string?> ShowActionSheetAsync(string title, string cancel, string? destroy, params string[] options);
+        Task<string?> ShowPromptAsync(string title, string message, string? placeholder = null, string? initialValue = null, string acceptText = "OK", string cancelText = "Cancel", bool numeric = false);
         Task ShowLoadingAsync(string message = "Loading...");
         Task HideLoadingAsync();
         Task ShowToastAsync(string message, ToastLevel level = ToastLevel.Info, int durationMilliseconds = 3000);
@@ -31,19 +32,12 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         {
             try
             {
-                // 獲取當前活動頁面
-                if (Application.Current?.MainPage is Shell shell)
-                    return shell.CurrentPage;
+                // The page that the user sees: the page on the top of the navigation stack,
+                // or the selected tab of it when that page is a tabbed page.
+                var page = AppNavigation.CurrentPage;
 
-                if (Application.Current?.MainPage is NavigationPage navPage)
-                    return navPage.CurrentPage;
-
-                if (Application.Current?.MainPage is TabbedPage tabbedPage && tabbedPage.CurrentPage != null)
-                {
-                    if (tabbedPage.CurrentPage is NavigationPage tabNavPage)
-                        return tabNavPage.CurrentPage;
-                    return tabbedPage.CurrentPage;
-                }
+                if (page != null)
+                    return page;
 
                 return Application.Current?.MainPage;
             }
@@ -109,6 +103,40 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"ShowActionSheetAsync error: {ex.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Asks the user for a single value.
+        /// </summary>
+        /// <param name="numeric">
+        /// True when the value is a number, the numeric keyboard is shown then.
+        /// </param>
+        /// <returns>The text that was entered, or null when the user cancelled the prompt.</returns>
+        public async Task<string?> ShowPromptAsync(string title, string message, string? placeholder = null, string? initialValue = null, string acceptText = "OK", string cancelText = "Cancel", bool numeric = false)
+        {
+            try
+            {
+                return await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    var page = GetCurrentPage();
+                    if (page == null)
+                        return null;
+
+                    return await page.DisplayPromptAsync(
+                        title: title,
+                        message: message,
+                        accept: acceptText,
+                        cancel: cancelText,
+                        placeholder: placeholder,
+                        initialValue: initialValue,
+                        keyboard: numeric ? Keyboard.Numeric : Keyboard.Default);
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ShowPromptAsync error: {ex.Message}");
                 return null;
             }
         }
@@ -224,7 +252,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
                     var page = GetCurrentPage();
                     if (page is not ContentPage contentPage || contentPage.Content is not Grid mainGrid)
                     {
-                        // 如果頁面沒有 Grid，使用簡單的 Alert 作為後備
+                        // If the page has no Grid content, fall back to a simple alert
                         if (page != null)
                         {
                             var title = level switch
@@ -266,13 +294,13 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
                         }
                     };
 
-                    // 添加到 Grid 的最上層
+                    // Add the toast on top of the Grid content
                     Grid.SetRowSpan(toastFrame, mainGrid.RowDefinitions.Count > 0 ? mainGrid.RowDefinitions.Count : 1);
                     Grid.SetColumnSpan(toastFrame, mainGrid.ColumnDefinitions.Count > 0 ? mainGrid.ColumnDefinitions.Count : 1);
                     
                     mainGrid.Children.Add(toastFrame);
 
-                    // 延遲移除
+                    // Remove the toast after the given delay
                     _ = Task.Delay(durationMilliseconds).ContinueWith(_ =>
                     {
                         MainThread.BeginInvokeOnMainThread(() =>
@@ -299,7 +327,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         }
     }
 
-    // 擴展方法來模擬 Acr.UserDialogs 的 API
+    // Extension methods that mimic the Acr.UserDialogs API
     public static class MauiDialogServiceExtensions
     {
         public static async Task Alert(this IMauiDialogService dialogService, string message, string title = "Alert")
@@ -320,6 +348,11 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         public static async Task<string?> ActionSheetAsync(this IMauiDialogService dialogService, string title, string cancel, string? destroy, params string[] options)
         {
             return await dialogService.ShowActionSheetAsync(title, cancel, destroy, options);
+        }
+
+        public static async Task<string?> PromptAsync(this IMauiDialogService dialogService, string title, string message, string? placeholder = null, string? initialValue = null)
+        {
+            return await dialogService.ShowPromptAsync(title, message, placeholder, initialValue);
         }
 
         public static async Task ShowLoading(this IMauiDialogService dialogService, string message = "Loading...")

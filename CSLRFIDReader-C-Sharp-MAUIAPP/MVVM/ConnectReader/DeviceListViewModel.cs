@@ -45,6 +45,45 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         public bool IsStateOn => _bluetoothLe.IsOn;
         public string StateText => GetStateText();
 
+        /// <summary>
+        /// The labels of the search scopes, in the order of the
+        /// <see cref="ReaderSearchScope"/> values.
+        /// </summary>
+        public IReadOnlyList<string> SearchScopeLabels { get; } = new[] { "Network", "Bluetooth", "ALL" };
+
+        private int _selectedSearchScopeIndex;
+
+        /// <summary>
+        /// The interface that the reader search uses. The value is the position of
+        /// the scope in the list of the search scope labels.
+        /// </summary>
+        public int SelectedSearchScopeIndex
+        {
+            get => _selectedSearchScopeIndex;
+            set
+            {
+                if (_selectedSearchScopeIndex == value)
+                    return;
+
+                _selectedSearchScopeIndex = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsBluetoothWarningVisible));
+
+                // The search runs again with the new scope, so that the readers of
+                // the interface that is not searched any more leave the list.
+                RestartSearch();
+            }
+        }
+
+        private ReaderSearchScope SelectedSearchScope => (ReaderSearchScope)_selectedSearchScopeIndex;
+
+        /// <summary>
+        /// The warning about the state of the Bluetooth LE stack is only of
+        /// interest when the Bluetooth LE interface is searched.
+        /// </summary>
+        public bool IsBluetoothWarningVisible => !IsStateOn && SelectedSearchScope != ReaderSearchScope.Network;
+
         private DeviceListItemViewModel? _selectedDevice;
         public DeviceListItemViewModel? SelectedDevice
         {
@@ -63,7 +102,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                             "After #1 & #2 above, restart this App.", "Device Connected");
                     }
                     else
-                        _ = Task.Run(() => HandleSelectedDevice(value));
+                        HandleSelectedDevice(value);
                 }
                 OnPropertyChanged();
             }
@@ -76,6 +115,11 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             _bluetoothLe = bluetoothLe;
             _adapter = adapter;
             _dialogService = dialogService;
+
+            // The search scope of the page. The desktop platforms reach the
+            // TCP/IP readers as well, so every interface is searched there; on
+            // Android and iOS the Bluetooth LE reader is the default.
+            _selectedSearchScopeIndex = (int)GetDefaultSearchScope();
 
             // TODO: Implement reader disconnection for MAUI
             // CSLibrary2026 unified DisconnectAsync() returns void (it routes to the BLE or
@@ -106,7 +150,41 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             {
                 OnPropertyChanged(nameof(IsStateOn));
                 OnPropertyChanged(nameof(StateText));
+                OnPropertyChanged(nameof(IsBluetoothWarningVisible));
             });
+        }
+
+        /// <summary>
+        /// The interface that the search uses when the page is opened.
+        /// </summary>
+        private static ReaderSearchScope GetDefaultSearchScope()
+        {
+            DevicePlatform platform = DeviceInfo.Platform;
+
+            if (platform == DevicePlatform.Android || platform == DevicePlatform.iOS)
+                return ReaderSearchScope.Bluetooth;
+
+            // Windows and Mac Catalyst reach the TCP/IP readers, so every
+            // interface is searched there.
+            return ReaderSearchScope.All;
+        }
+
+        /// <summary>
+        /// The interfaces of the library that a search scope searches on.
+        /// </summary>
+        private static READERINTERFACE[] GetSearchInterfaces(ReaderSearchScope scope)
+        {
+            switch (scope)
+            {
+                case ReaderSearchScope.Network:
+                    return new[] { READERINTERFACE.NETWORK };
+
+                case ReaderSearchScope.Bluetooth:
+                    return new[] { READERINTERFACE.BLUETOOTH };
+
+                default:
+                    return new[] { READERINTERFACE.NETWORK, READERINTERFACE.BLUETOOTH };
+            }
         }
 
         private string GetStateText()
@@ -140,10 +218,10 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         }
 
         /// <summary>
-        /// Starts the unified reader search of the library. Every interface is searched, so
-        /// the readers of every model are found: the CS463, CS203X and CS468 family over
-        /// TCP/IP, the CS203XL over TCP/IP and the CS108, CS463, CS710S and CS203XL over
-        /// Bluetooth LE.
+        /// Starts the reader search of the library with the interface of the page:
+        /// the CS463, CS203X and CS468 family over TCP/IP, the CS203XL over
+        /// TCP/IP and the CS108, CS463, CS710S and CS203XL over Bluetooth LE.
+        /// The scope of the page decides which of the interfaces are searched.
         /// </summary>
         private async void ScanForDevices()
         {
@@ -152,11 +230,35 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 OnPropertyChanged(nameof(StopScanCommand));
                 OnPropertyChanged(nameof(IsRefreshing));
 
-                RFIDReaderFinder.SearchDevice();
+                RFIDReaderFinder.SearchDevice(GetSearchInterfaces(SelectedSearchScope));
             }
             catch (Exception)
             {
                 CSLibrary.Debug.WriteLine("Can not Scan devices");
+            }
+        }
+
+        /// <summary>
+        /// Stops the running search and starts it again with the scope of the
+        /// page, so that the readers of the interface that is not searched any
+        /// more leave the list.
+        /// </summary>
+        private void RestartSearch()
+        {
+            try
+            {
+                RFIDReaderFinder.StopSearch();
+
+                Devices.Clear();
+
+                OnPropertyChanged(nameof(IsRefreshing));
+                OnPropertyChanged(nameof(StopScanCommand));
+
+                ScanForDevices();
+            }
+            catch (Exception ex)
+            {
+                CSLibrary.Debug.WriteLine($"Can not restart the reader search: {ex.Message}");
             }
         }
 
@@ -261,6 +363,11 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             if (DeviceInfo.Platform != DevicePlatform.iOS)
                 return;
 
+            // The devices of the Bluetooth LE stack are only of interest when the
+            // Bluetooth LE interface is searched.
+            if (SelectedSearchScope == ReaderSearchScope.Network)
+                return;
+
             Console.WriteLine("Fetching connected devices...");
 
             Guid serviceUuid = new Guid("00009802-0000-1000-8000-00805f9b34fb");
@@ -332,18 +439,27 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
         private async void HandleSelectedDevice(DeviceListItemViewModel item)
         {
-            try
+            // The connect flow runs on the UI thread, exactly like the legacy Xamarin page
+            // did. On Windows (WinUI 3) the connection is followed by the navigation back
+            // to the main menu, and both the navigation and every bound property update
+            // belong to the UI apartment: on a worker thread they fail with
+            // "The application called an interface that was marshalled for a different
+            // thread. (0x8001010E)".
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                if (await ConnectReader(item))
+                try
                 {
-                    // Navigate back to main menu after successful connection
-                    await Shell.Current.GoToAsync("..");
+                    if (await ConnectReader(item))
+                    {
+                        // Navigate back to main menu after successful connection
+                        await AppNavigation.PopAsync();
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                await _dialogService.ShowAlertAsync(ex.Message, "Connection Error");
-            }
+                catch (Exception ex)
+                {
+                    await _dialogService.ShowAlertAsync(ex.Message, "Connection Error");
+                }
+            });
         }
 
         /// <summary>

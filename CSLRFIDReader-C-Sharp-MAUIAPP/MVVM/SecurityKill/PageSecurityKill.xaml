@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<TabbedPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:views="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views"
+            x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageSecurityKill"
+            Title="Security">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms PageSecurityKill tabbed page.
+        - Both tabs share the single view model of this page, the same way the legacy
+          MvxTabbedPage did: a lock can be applied on the Security tab and a kill can be sent
+          on the Kill Tag tab without changing the selected tag.
+    -->
+    <views:PageSecurity x:Name="SecurityTabPage" />
+    <views:PageKill x:Name="KillTabPage" />
+
+</TabbedPage>

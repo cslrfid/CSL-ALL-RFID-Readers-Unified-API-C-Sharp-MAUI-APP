@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelRegisterTag"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageRegisterTag"
+             Title="Register Tag">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms PageRegisterTag page.
+        - The steps of the legacy page are kept unchanged: read a barcode, select the tag with a
+          mask, then write the barcode into the selected bank.
+        - The mask entry validates its content while the user types. MAUI has no command
+          equivalent for the text changed event of an entry, therefore the validation is
+          forwarded by the code behind of the page to the view model.
+    -->
+    <ScrollView>
+        <StackLayout Padding="10, 20, 10, 0">
+
+            <Label Text="Step 1: Read Barcode" />
+
+            <StackLayout Orientation="Horizontal">
+                <Button Text="Barcode Read"
+                        WidthRequest="100"
+                        BorderWidth="1"
+                        Command="{Binding BarcodeReadButtonCommand}" />
+                <Entry Text="{Binding BarcodeValue, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Label TextColor="White" WidthRequest="100" Text="blah blah" />
+
+            <StackLayout Orientation="Horizontal">
+
+                <Label Text="{Binding AlgorithmText}" TextColor="{Binding QValueColor, Mode=TwoWay}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AlgorithmTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label Text=" Tag population " TextColor="{Binding QValueColor, Mode=TwoWay}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TagPopulationTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label Text="{Binding TagPopulationValue}" TextColor="{Binding QValueColor, Mode=TwoWay}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TagPopulationTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Step 2: Select tag mask" />
+                <Label Text=" Offset(bit) " TextColor="Blue">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectOffsetTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label Text="{Binding SelectOffsetText}" TextColor="Blue">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectOffsetTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Button Text="{Binding SelectBankText}"
+                        WidthRequest="60"
+                        BorderWidth="1"
+                        Command="{Binding SelectBankButtonCommand}" />
+                <Entry Text="{Binding MaskValue, Mode=TwoWay}"
+                       TextColor="{Binding MaskTextColor}"
+                       TextChanged="OnEntryMaskTextChanged"
+                       HorizontalOptions="FillAndExpand" />
+                <Button Text="Select"
+                        WidthRequest="70"
+                        BorderWidth="1"
+                        Command="{Binding SelectButtonCommand}" />
+            </StackLayout>
+
+            <Label TextColor="White" WidthRequest="100" Text="blah blah" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Step 3: Write to Bank" />
+                <Label Text=" Offset(word) " TextColor="Blue">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding WriteOffsetTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label Text="{Binding WriteOffsetText}" TextColor="Blue">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding WriteOffsetTappedCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Button Text="{Binding WriteBankText}"
+                        WidthRequest="60"
+                        BorderWidth="1"
+                        Command="{Binding WriteBankButtonCommand}" />
+                <Button Text="Write"
+                        BorderWidth="1"
+                        HorizontalOptions="FillAndExpand"
+                        Command="{Binding WriteButtonCommand}" />
+            </StackLayout>
+
+            <Button Text="{Binding Automatic1ButtonText}"
+                    WidthRequest="100"
+                    BorderWidth="1"
+                    IsEnabled="{Binding IsAutomatic1Enabled}"
+                    Command="{Binding Automatic1ButtonCommand}" />
+            <Button Text="{Binding Automatic2ButtonText}"
+                    WidthRequest="100"
+                    BorderWidth="1"
+                    IsEnabled="{Binding IsAutomatic2Enabled}"
+                    Command="{Binding Automatic2ButtonCommand}" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Last Write Tag Result " />
+                <Label Text="{Binding LastWriteResult}" TextColor="Blue" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Write Tag Count" />
+                <Label Text="{Binding TagCountText}" TextColor="Blue" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Success Write Tag Count" />
+                <Label Text="{Binding SuccessTagCountText}" TextColor="Blue" />
+            </StackLayout>
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

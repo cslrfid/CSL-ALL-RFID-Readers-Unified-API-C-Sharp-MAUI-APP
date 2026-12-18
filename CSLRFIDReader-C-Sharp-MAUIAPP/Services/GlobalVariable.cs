@@ -98,5 +98,31 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP
         public static int _WedgePort = 9394;
         public static int _WedgeDuplicateFilter = 0;
         public static int _WedgeRollingWindows = 1;
+
+        /// <summary>
+        /// True when the connected reader has an integrated barcode scanner module.
+        ///
+        /// Notes:
+        /// - The barcode subsystem of CSLibrary2026 reports
+        ///   <see cref="CSLibrary.BarcodeReader.STATE.NOTVALID"/> when the module is missing or
+        ///   when it did not answer the hardware check that the library sends when the reader
+        ///   connects. The check is therefore only meaningful while a reader is connected.
+        /// - The barcode hardware check is only sent over Bluetooth LE, therefore a TCP/IP
+        ///   reader always reports that it has no barcode scanner.
+        /// </summary>
+        public static bool HasBarcodeModule
+        {
+            get
+            {
+                try
+                {
+                    return _reader.barcode.state != CSLibrary.BarcodeReader.STATE.NOTVALID;
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelSecurityKill"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageSecurity"
+             Title="Security">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms PageSecurity page.
+        - The permission of a memory bank is selected from the action sheet of the view model,
+          the selected text is shown on the button.
+        - The per-bank permission buttons are disabled while the whole tag is permalocked, the
+          same way the legacy page disabled them when FFFFF Permalock was switched on.
+    -->
+    <ScrollView>
+        <StackLayout Padding="10, 20, 10, 0" Spacing="6">
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Selected EPC" WidthRequest="70" VerticalOptions="Center" />
+                <Entry Text="{Binding SelectedEpc, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Access PWD" WidthRequest="70" VerticalOptions="Center" />
+                <Entry Text="{Binding AccessPassword, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="EPC" WidthRequest="90" VerticalOptions="Center" />
+                <Button Text="{Binding EpcPermission, Mode=TwoWay}"
+                        HorizontalOptions="FillAndExpand"
+                        BorderWidth="1"
+                        IsEnabled="{Binding AreBankPermissionsEnabled}"
+                        Command="{Binding EpcPermissionButtonCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="ACC PWD" WidthRequest="90" VerticalOptions="Center" />
+                <Button Text="{Binding AccessPasswordPermission, Mode=TwoWay}"
+                        HorizontalOptions="FillAndExpand"
+                        BorderWidth="1"
+                        IsEnabled="{Binding AreBankPermissionsEnabled}"
+                        Command="{Binding AccessPasswordPermissionButtonCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="KILL PWD" WidthRequest="90" VerticalOptions="Center" />
+                <Button Text="{Binding KillPasswordPermission, Mode=TwoWay}"
+                        HorizontalOptions="FillAndExpand"
+                        BorderWidth="1"
+                        IsEnabled="{Binding AreBankPermissionsEnabled}"
+                        Command="{Binding KillPasswordPermissionButtonCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="TID" WidthRequest="90" VerticalOptions="Center" />
+                <Button Text="{Binding TidPermission, Mode=TwoWay}"
+                        HorizontalOptions="FillAndExpand"
+                        BorderWidth="1"
+                        IsEnabled="{Binding AreBankPermissionsEnabled}"
+                        Command="{Binding TidPermissionButtonCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="USER" WidthRequest="90" VerticalOptions="Center" />
+                <Button Text="{Binding UserPermission, Mode=TwoWay}"
+                        HorizontalOptions="FillAndExpand"
+                        BorderWidth="1"
+                        IsEnabled="{Binding AreBankPermissionsEnabled}"
+                        Command="{Binding UserPermissionButtonCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="FFFFF Permalock" WidthRequest="90" VerticalOptions="Center" />
+                <Button Text="{Binding PermanentLock, Mode=TwoWay}"
+                        HorizontalOptions="FillAndExpand"
+                        BorderWidth="1"
+                        Command="{Binding PermanentLockButtonCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal" HorizontalOptions="Center">
+                <Button Text="Apply Security" FontSize="18" Command="{Binding ApplySecurityButtonCommand}" />
+            </StackLayout>
+
+            <Label Text="{Binding LockStatus}" HorizontalOptions="Center" />
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

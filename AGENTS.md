@@ -22,7 +22,7 @@
 | `CSLRFIDReader-C-Sharp-MAUIAPP\CSLHandheldReader-C-Sharp-MAUIAPP.sln` | **Stale leftover** – points at a csproj that does not exist. Ignore it; use the root `.sln`. |
 | `NuGet.config` **and** `nuget.config` | The same NuGet config is tracked **twice** under different casing (pre-existing repo mistake). Windows keeps only one physical file, so editing it shows up as *both* paths modified in `git status`. Keep them byte-identical, or delete one of them. |
 
-`MVVM\SpecialFeatures\` is an empty placeholder folder (kept alive by a `<Folder Include>` in the csproj).
+`MVVM\SpecialFeatures\` holds the Special Functions screens (menu + sub-features). The folder is listed as a `<Folder Include>` in the csproj, the files inside are compiled like every other page of `MVVM\`.
 
 ## Build & verify
 
@@ -47,10 +47,23 @@ Toolchain: .NET 10 SDK with the `android`, `ios`, `maccatalyst` and `maui-window
    Fix the path in `nuget.config`, or restore with `--configfile` pointing at a config that only lists nuget.org. The app needs no local feed while it uses a ProjectReference to CSLibrary2026.
 2. **MAUI Resizetizer rejects non-conforming resource names.** Image file names must be lowercase, start/end with a letter, contain only alphanumerics/underscores, and be globally unique. `Resources\Images\CSL Logo.ico` + `CSL Logo2.ico` broke **every** TFM with `One or more invalid file names were detected`. They have been renamed to `csllogo.ico` / `csllogo2.ico` — note `csl_logo.ico` collides with the existing `csl_logo.jpg`.
 
+## Branding assets (splash screen + app icon)
+
+The app ships **CSL** branding. The artwork is taken from the legacy Xamarin app (`C:\Projects\GitHub\CS203XL-C-Sharp-APP-for-iOS-ANDROID-UWP`):
+
+- `Resources\Splash\splash.png` — the CSL sphere (the legacy Android splash drawable `csl.png`, cropped to the sphere and scaled to 1024×1024) on the legacy `#DFE0E0` background. It is the `MauiSplashScreen` source.
+- `Resources\AppIcon\appicon.png` — the legacy "CSL logo for RFID C#" artwork; it is the `MauiIcon` source (iOS/Windows icon and the Android legacy/round icon).
+- `Resources\AppIcon\appiconfg.png` — the CSL sphere on transparency, scaled into the Android adaptive-icon safe zone; it is the `ForegroundFile`.
+
+Non-obvious facts about the Resizetizer here:
+
+- **Every platform asset name is derived from the source file name.** `Resources\Splash\splash.png` becomes `splashSplashScreen.scale-*.png` (Windows, referenced by `Platforms\Windows\Package.appxmanifest`), `@drawable/splash` (Android) and `splash_<hash>.png` (iOS). Renaming the source silently renames the platform assets.
+- **`MauiSplashScreen` and `MauiIcon` accept PNG as well as SVG.** With a PNG source the `Color` attribute is *not* painted behind the image — it only becomes `maui_splash_color` (Android) and the Android adaptive-icon background — so the PNG has to carry the background itself. That is why `splash.png` is `#DFE0E0` and the csproj says `Color="#DFE0E0"`.
+- The Resizetizer also picks `Resources\AppIcon\appicon.*` and `appiconfg.*` up **by convention**. A leftover `appicon.svg` in that folder is picked up as well and silently wins over the PNG — keep exactly one icon pair there.
+
 ## Known issues (open, deliberately not fixed yet)
 
-- **Audio is not wired up.** `Resources\Music\*.mp3` has no `MauiAsset` entry in the csproj, so the files are not packaged and `SoundPlayer.PlaySound` → `OpenAppPackageFileAsync("beep3s1khz.mp3")` throws at runtime. `MauiProgram` also never calls `ConfigureMauiAudio`, so `IAudioManager` is not registered. Fix = add `<MauiAsset Include="Resources\Music\**" />` + `builder.ConfigureMauiAudio(...)`.
-- **iOS has no Bluetooth usage string.** `Platforms\iOS\Info.plist` has no `NSBluetoothAlwaysUsageDescription`, so BLE scanning is rejected on a real device until that key is added.
+- **None open.** The iOS Bluetooth usage string (`NSBluetoothAlwaysUsageDescription`) and the iOS local network usage string (`NSLocalNetworkUsageDescription`) were added to `Platforms\iOS\Info.plist` together with the reader search scope option — see below.
 
 ## Conventions that are not obvious from the folder tree
 
@@ -70,10 +83,12 @@ Toolchain: .NET 10 SDK with the `android`, `ios`, `maccatalyst` and `maui-window
 - **View models are created by the page, not by DI.** Each page constructs its VM in the code-behind and assigns `BindingContext`. `IMauiDialogService` is resolved as `Handler?.MauiContext?.Services.GetService<IMauiDialogService>() ?? new MauiDialogService()` (the `Handler` is still null in the constructor, so the fallback is what actually runs).
 - **XAML is NOT validated at build time in this project.** A wrong `{Binding Path}` or even a non-existent element property compiles without a warning or error — verify binding paths by hand. `x:DataType` is still set on the Settings pages so the compiler knows the view model type, but it does not turn into a build-time check here.
 - **`Entry.Unfocused` / `Completed` / `Switch.PropertyChanged` have no command equivalent in MAUI.** Keep them in the code-behind as thin forwarders to a public view model method (that is how the Settings pages validate their numeric fields).
-- **Navigation** is `Shell.Current.Navigation.PushAsync(new PageX())`; the only Shell route is `MainPage` in `AppShell.xaml`. Pages are not registered in `AppShell.xaml`.
+- **Navigation** goes through `Services\AppNavigation.cs` (`AppNavigation.PushAsync(new PageX())`, `AppNavigation.PopAsync()`, `AppNavigation.CurrentPage`) — never through `Shell` or `NavigationPage` directly. The app root is a `NavigationPage` (`App.xaml.cs`), **not** a `Shell`: MAUI Shell is incompatible with `TabbedPage`, and the Inventory/Settings/RFID Filter/Security screens are tabbed pages. On Android a Shell + TabbedPage app crashes with `No view found for id ... navigationlayout_toptabs`. See README.md for the full rationale and for how to move back to Shell.
 - **`GlobalVariable` (static) is the single state holder**: `_reader` (`CSLibrary.HighLevelInterface`), `_config` (`CONFIG`), `_readerID`, plus all cross-page selections/filter masks. `GlobalVariable._config` stays **null until a reader is connected** and `RFState.INITIALIZATION_COMPLETE` fires — always null-guard it.
 - **BLE flow**: `CSLibrary.DeviceFinder.Initialize(adapter, bluetoothLe)` → `RFIDReaderFinder.SearchDevice()` → stop the search → `GlobalVariable._reader.ConnectAsync(adapter, device, reader.Protocol)` for BLE, or `ConnectAsync(ip, reader.Protocol)` for TCP/IP. The unified finder returns every reader model over every interface.
+- **The reader search has a scope.** `MVVM\ConnectReader\PageDeviceList.xaml` offers **Network / Bluetooth / ALL** in a `Picker`; the choice is `DeviceListViewModel.SelectedSearchScopeIndex`, an index into `SearchScopeLabels` (`"Network"`, `"Bluetooth"`, `"ALL"`) that maps to `ReaderSearchScope` (`MVVM\ConnectReader\ReaderSearchScope.cs`). The scope is passed to the library as `RFIDReaderFinder.SearchDevice(READERINTERFACE…)`, so **no library change is needed** — `SearchDevice()` with no argument is the same as `SearchDevice(NETWORK, BLUETOOTH)`. Changing the scope stops the running search, clears the list and rescans. **Default: Windows and Mac Catalyst → ALL, Android and iOS → Bluetooth** (`GetDefaultSearchScope()`), so the TCP/IP readers are only searched on mobile when the user asks for it. The selection is *not* persisted — every visit to the page starts from the platform default.
 - **One shared reader instance** across all pages: always `ClearEventHandler()` on `rfid`/`notification`/`barcode` in `OnDisappearing` and re-subscribe in `OnAppearing`. Stale handlers cause cross-page misbehaviour.
+- **Reader sounds go through `Services\SoundPlayer`.** The three sounds of `Resources\Music` (`beep3s1khz.mp3`, `beephigh.mp3`, `beeplow.mp3`) are packaged as raw assets (`<MauiAsset Include="Resources\Music\**" />`), so they are opened with `FileSystem.OpenAppPackageFileAsync("<file name>")` — the file name has to match the `LogicalName`, which is the file name without the folder. `Plugin.Maui.Audio` is registered in `MauiProgram` with `builder.AddAudio()`; `IAudioManager` is resolved like `IMauiDialogService` (the `Handler` is null in the constructor, so `AudioManager.Current` is the fallback that runs). `SoundPlayer.PlaySound` starts the playback on the UI thread.
 - **CSLibrary2026's unified API is the source of truth.** `HighLevelInterface.DisconnectAsync()` returns **void** (the old HAL returned `Task<bool>`). Do not add `_ =` discards or compatibility shims — fix the app. See `C:\Projects\GitHub\CSLibrary2026\AGENTS.md`.
 
 ## CSLibrary2026 dependency
@@ -84,14 +99,21 @@ Toolchain: .NET 10 SDK with the `android`, `ios`, `maccatalyst` and `maui-window
 
 ## Porting status (what is missing)
 
-Only these screens are ported and live in `MVVM/`: Main Menu, Device List (connect), Inventory, and Settings (About, Setting, Administration, Antenna, Operation, Power Sequencing). `MVVM\GeigerSearch\ViewModelGeiger.cs` exists but has **no page**.
+Only these screens are ported and live in `MVVM/`: Main Menu, Device List (connect), Inventory (RFID Inventory + Barcode Scan), Read/Write, Register Tag, Geiger Search, Security/Kill (Security + Kill Tag tabs), RFID Filter (PreFilter + RSSI Filter tabs; `PagePostFilter` is ported but not hosted, like the legacy page) and Settings (About, Setting, Administration, Antenna, Operation, Power Sequencing).
 
-Not ported yet — they exist only in `Xamarin_CrossMVVM/` and are the backlog: Read/Write, Register Tag, Geiger page, Security/Kill, RFID Filter (pre/post/RSSI), Barcode scan + inventory-n-scan, Special Functions and all of its sub-features (ASYGN, Barcode+RFID, Impinj special features, Wedge forwarder, LED tag, RFMicron S2/S3, MQTT, MultiBank, temp+GPS, UCODE8, Xerxes/Axzon).
+Special Functions is ported: `MVVM\SpecialFeatures\PageSpecialFunctionsMenu` + `ViewModelSpecialFunctionsMenu` are reached by the Special Func button of the main menu, and **all seven sub-features of the menu are ported** — Multi Bank (`PageMultiBankInventorySetting` → `PageMultiBankInventory`), Impinj Special Features (`PageImpinjSpecialFeaturesInventory` → `PageImpinjSpecialFeaturesConfig` → `PageImpinjSpecialFeaturesProtectedMode`), Magnus S2 or S3 IC (`PageRFMicroSetting` → `PageRFMicronS2Inventory` / `PageRFMicronS3Inventory`, plus `PageRFMicroNickname`), EL-N2ESL CS6861 (`PageLEDTagWithInventory` → `PageLEDTagWithGeiger`), Kiloway KX2005X-BL (`PageLEDKilowayTagWithInventory` → `PageLEDKilowayTagWithGeiger`), Asygn (`PageAsygnInventory`) and Java Wedge Forwarder (`PageInventorytoWedgeForwarderSetting` → `PageInventorytoWedgeForwarder`, the tags are sent to the forwarder over UDP). The read temperature page that the S2/S3 inventories opened on a row tap is not ported yet, therefore the rows of those pages are not selectable.
 
-In `MVVM\ViewModelMainMenu.cs` the handlers for those screens are commented-out `TODO`s — only Inventory, Settings and Connect navigate today. When porting a screen, copy the Xamarin version from `Xamarin_CrossMVVM\` and replace MvvmCross (`MvxCommand`, `IMvxNavigationService`, `Mvx.IoCProvider`) with plain `ICommand` + `Shell.Current.Navigation`, and `Acr.UserDialogs` with `IMauiDialogService`.
+Not ported yet — they exist only in `Xamarin_CrossMVVM/` and are the backlog: inventory n-scan, and the Special Functions sub-features RFMicron read temperature, MQTT, temp+GPS, UCODE8, Xerxes/Axzon, Barcode+RFID.
+
+In `MVVM\ViewModelMainMenu.cs` the handlers of the screens that are still missing report "not ported to MAUI yet"; Read/Write, Register Tag, Inventory, Geiger Search, Security, RFID Filter, Special Functions, Settings and Connect navigate today. When porting a screen, copy the Xamarin version from `Xamarin_CrossMVVM\` and replace MvvmCross (`MvxCommand`, `IMvxNavigationService`, `Mvx.IoCProvider`) with plain `ICommand` + `AppNavigation.PushAsync`, and `Acr.UserDialogs` with `IMauiDialogService`.
+
+- The legacy Xamarin apps and this MAUI app both reference **the same `CSLibrary2026.csproj`**, so the reader calls of a ported screen map one to one (`rfid.Options.TagReadPC`, `rfid.StartOperation`, `rfid.OnAccessCompleted`, `CSLibrary.Tools.Hex`, …). Only the UI framework part has to be rewritten.
+- `MVVM\Inventory\ViewModelInventory.cs` → `InventorySetting()` applies the pre filter and the RSSI filter that the RFID Filter page stores; the CONFIG-driven part of that method (algorithm, dwell, link profile, tag group) is still commented out.
+- `IMauiDialogService` has no prompt in the legacy sense: use `ShowPromptAsync` (it wraps the MAUI `Page.DisplayPromptAsync`). Its parameter order is `title, message, placeholder, initialValue, acceptText, cancelText, numeric`, so pass the arguments by name when you only need some of them.
 
 ## Runtime / hardware notes
 
 - **Android** BLE scanning needs location permission even on API 31+ (`Permissions.LocationWhenInUse`); it is requested in `ViewModelMainMenu.GetPermission()` and `PageDeviceList.CheckAndRequestPermissions()`. `Platforms\Android\AndroidManifest.xml` declares `BLUETOOTH_SCAN` with `neverForLocation` plus coarse/fine location.
+- **iOS** rejects the BLE scan without `NSBluetoothAlwaysUsageDescription` and the local UDP broadcast of the TCP/IP discovery without `NSLocalNetworkUsageDescription`; both are in `Platforms\iOS\Info.plist`.
 - A reader that is paired in the OS Bluetooth list, or that is in HID mode (fast-flashing Bluetooth LED), cannot be connected; the app tells the user to remove the pairing and leave HID mode.
 - On Windows the app is packaged as MSIX (`commandName: MsixPackage` in `Properties\launchSettings.json`); per the legacy Xamarin READMEs, an installer built on Windows 11 may not install on Windows 10.

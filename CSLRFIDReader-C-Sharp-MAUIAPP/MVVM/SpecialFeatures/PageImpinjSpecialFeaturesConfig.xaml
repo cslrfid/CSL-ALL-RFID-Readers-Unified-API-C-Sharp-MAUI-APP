@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelImpinjSpecialFeaturesConfig"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageImpinjSpecialFeaturesConfig"
+             Title="Impinj Special Features">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross
+        PageImpinjSpecialFeaturesConfig page.
+        - The entries are bound two way to the view model, the buttons of the page are disabled
+        while the reader or the server is busy.
+    -->
+    <ScrollView>
+        <StackLayout Padding="5, 3, 5, 0">
+
+            <Label Text="Selected Mask" />
+            <Entry x:Name="entrySelectedMask" Text="{Binding EntrySelectedEPC, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Access PWD" WidthRequest="70" />
+                <Entry Text="{Binding EntrySelectedPWD, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Authenticated Result" WidthRequest="70" />
+                <Entry Text="{Binding EntryAuthenticatedResultText, Mode=TwoWay}" FontSize="Small" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Button Text="TAM1 Authenticate" FontSize="Large" BackgroundColor="LightBlue" HorizontalOptions="Center" Command="{Binding AuthenticatedReadCommand}" IsEnabled="{Binding ButtonTAM1AuthenticateIsEnabled}" />
+
+            <Button Text="TAM2 Authenticate" FontSize="Large" BackgroundColor="LightBlue" HorizontalOptions="Center" Command="{Binding TAM2AuthenticateCommand}" IsEnabled="{Binding ButtonTAM2AuthenticateIsEnabled}" />
+
+            <BoxView HorizontalOptions="FillAndExpand" HeightRequest="5" Color="#1690F4" />
+
+            <Label Text="Impinj Verification Demonstration" FontSize="Large" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="URL* :" WidthRequest="75" VerticalOptions="Center" />
+                <Entry Text="{Binding EntryAuthServerURLText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="email* :" WidthRequest="75" VerticalOptions="Center" />
+                <Entry Text="{Binding EntryVerificationemailText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="password* :" WidthRequest="75" VerticalOptions="Center" />
+                <Entry Text="{Binding EntryVerificationpasswordText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Label Text="*please register with CSL first for this demostration Account" TextColor="Gray" VerticalOptions="Start" />
+
+            <StackLayout Orientation="Vertical">
+                <Button Text="Demonstrate Impinj Authenticate" FontSize="Large" BackgroundColor="LightBlue" Command="{Binding SentToServerCommand}" HorizontalOptions="Center" IsEnabled="{Binding ButtonTagVerificationIsEnabled}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Verification Result" WidthRequest="70" />
+                <Entry Text="{Binding EntryVerificationResultText, Mode=TwoWay}" FontSize="Small" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

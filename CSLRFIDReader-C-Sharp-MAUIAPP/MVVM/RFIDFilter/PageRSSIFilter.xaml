@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelRSSIFilter"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageRSSIFilter"
+             Title="RSSI Filter">
+
+    <!--
+        This is the MAUI port of the legacy Xamarin.Forms PageRSSIFilter page.
+        The threshold unit follows the battery/RSSI display format of the connected reader:
+        RFID_DBm selects dBm, otherwise the value is shown in dBuV and converted back to dBm
+        when it is saved.
+    -->
+    <ScrollView>
+        <StackLayout Padding="10, 20, 10, 0">
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Filter Type" WidthRequest="100" VerticalOptions="Center" />
+                <Button Text="{Binding FilterTypeText}"
+                        HorizontalOptions="FillAndExpand"
+                        TextColor="Black"
+                        BackgroundColor="#C3C3C3"
+                        Command="{Binding SelectFilterTypeCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Options" WidthRequest="100" VerticalOptions="Center" />
+                <Button Text="{Binding FilterOptionText}"
+                        HorizontalOptions="FillAndExpand"
+                        TextColor="Black"
+                        BackgroundColor="#C3C3C3"
+                        Command="{Binding SelectFilterOptionCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="{Binding ThresholdLabel}" WidthRequest="100" VerticalOptions="Center" />
+                <!-- The threshold is negative in dBm, therefore the entry keeps the default
+                     keyboard: a numeric keyboard does not always offer the minus sign. -->
+                <Entry Text="{Binding ThresholdText, Mode=TwoWay}"
+                       HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Button Text="SAVE"
+                    FontSize="Large"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black"
+                    Command="{Binding SaveCommand}" />
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

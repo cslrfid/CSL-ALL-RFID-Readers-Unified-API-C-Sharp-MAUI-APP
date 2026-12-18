@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelInventorytoWedgeForwarderSetting"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageInventorytoWedgeForwarderSetting"
+             Title="Java Wedge Forwarder Setting">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross
+        PageInventorytoWedgeForwarderSetting page.
+        - The state of the page is kept by the view model: the duplicate filter is selected with a
+        command that shows an action sheet, the entries are bound two way.
+        - The legacy page showed a hint about the battery usage of Android through a platform
+        service, that service does not exist in MAUI, therefore the hint is not ported.
+    -->
+    <StackLayout Padding="10, 20, 10, 10">
+
+        <StackLayout x:Name="Normal">
+
+            <Label Text="Inventory -> Wedge Forwarder Setting" VerticalOptions="Center" HorizontalOptions="Center" HeightRequest="50" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Wedge Forwarder IP : " WidthRequest="100" VerticalOptions="Center" />
+                <Entry x:Name="entryIP" Text="{Binding EntryIPText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Port" WidthRequest="100" VerticalOptions="Center" />
+                <Entry x:Name="entryPort" Text="{Binding EntryPortText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Tag Duplicate Filter" WidthRequest="85" VerticalOptions="Center" />
+                <Button x:Name="buttonTagDuplicateFilter" Text="{Binding DuplicateFilterText}" HorizontalOptions="FillAndExpand" BorderWidth="1" Command="{Binding SelectDuplicateFilterCommand}" />
+            </StackLayout>
+
+            <StackLayout x:Name="sracklayoutRollingWindows" Orientation="Horizontal" IsVisible="{Binding RollingWindowsVisible}">
+                <Label Text="Duplicate eliminate windows (1-255s) " WidthRequest="80" VerticalOptions="Center" />
+                <Entry x:Name="entryRollingWindows" Text="{Binding RollingWindowsText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Button x:Name="buttonOK" Text="OK" FontSize="Large" HorizontalOptions="FillAndExpand" BackgroundColor="#C3C3C3" Command="{Binding OKButtonClickedCommand}" TextColor="Black" />
+
+        </StackLayout>
+
+    </StackLayout>
+
+</ContentPage>

@@ -4,6 +4,10 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>This app uses Bluetooth to find and to connect to the CSL RFID readers.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app searches for the CSL RFID readers on the local network.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

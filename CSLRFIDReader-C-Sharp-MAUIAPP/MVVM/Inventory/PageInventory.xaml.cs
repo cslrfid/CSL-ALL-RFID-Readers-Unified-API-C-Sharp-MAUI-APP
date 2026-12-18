@@ -1,4 +1,6 @@
 ﻿using CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels;
+using CSLHandheldReader_C_Sharp_MAUIAPP.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views;
 
@@ -9,7 +11,10 @@ public partial class PageInventory : ContentPage
 	public PageInventory()
 	{
 		InitializeComponent();
-		_viewModel = new ViewModelInventory();
+
+		var dialogService = Handler?.MauiContext?.Services.GetService<IMauiDialogService>() ?? new MauiDialogService();
+
+		_viewModel = new ViewModelInventory(dialogService);
 		BindingContext = _viewModel;
 	}
 

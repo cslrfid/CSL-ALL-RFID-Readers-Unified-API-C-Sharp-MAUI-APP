@@ -145,9 +145,36 @@ The MAUI application provides the following screens:
 
 The remaining screens of the Xamarin applications (Read/Write, Register Tag, Geiger search, Security/Kill, RFID filter, Barcode scan and the Special Functions family) are still being ported; their Xamarin sources are kept in `CSLRFIDReader-C-Sharp-MAUIAPP\Xamarin_CrossMVVM\`.
 
+## Navigation: the legacy `NavigationPage` model instead of MAUI `Shell`
+
+The application deliberately uses the **classic `NavigationPage` model** (the model of the legacy Xamarin.Forms applications) and **not** the newer MAUI `Shell` model.
+
+**Why.** Several screens of this application are tabbed pages (`TabbedPage`): the Inventory screen (RFID Inventory + Barcode Scan), the Settings screen, the RFID Filter screen and the Security/Kill screen. MAUI **does not support `TabbedPage` inside a `Shell` application** — the official documentation states it plainly:
+
+> TabbedPage is incompatible with .NET MAUI Shell apps, and an exception will be thrown if you attempt to use TabbedPage in a Shell app.
+
+On Android this incompatibility is a hard crash. Pushing a tabbed page onto the `Shell` navigation stack throws
+
+```
+Java.Lang.IllegalArgumentException: No view found for id 0x7f080150
+(com.companyname.cslhandheldreadercsharpmauiapp:id/navigationlayout_toptabs)
+for fragment ViewFragment{...}
+```
+
+The `navigationlayout_toptabs` view is the tab strip that the `TabbedPage` renderer inflates; inside a `Shell` fragment hierarchy that view cannot be found, so the app dies as soon as the user opens Inventory, Settings, RFID Filter or Security.
+
+**How it is done.**
+
+- `App.xaml.cs` sets `MainPage = new NavigationPage(new PageMainMenu())` — the main menu is the root page of the navigation stack.
+- `Services\AppNavigation.cs` is the single place that performs navigation. It exposes `PushAsync`, `PopAsync` and `CurrentPage`, so a view model never touches `Shell` or `NavigationPage` directly. `CurrentPage` also resolves the *selected tab* when the current page is a tabbed page, which is what the dialog service needs to show an alert or a toast on the visible page.
+- `MVVM\PageMainMenu.xaml` hides the navigation bar of the root page with `NavigationPage.HasNavigationBar="False"`, because the main menu draws its own blue title band (the legacy Xamarin application used a `NavigationPage.TitleView` for the same purpose).
+- The pushed pages keep the navigation bar with their title and the back button, styled in `Resources\Styles\Styles.xaml`.
+
+**This is a deliberate, reversible choice.** The customer can move the application back to `Shell` at any time; the price is that the four tabbed screens have to be reworked first (they would have to become a `ContentPage` with an in-page tab strip, or become `Shell` `TabBar` sections). Nothing else in the application depends on the navigation model.
+
 ## Migration notes from the Xamarin applications
 
-- MvvmCross has been replaced by plain MAUI MVVM: `INotifyPropertyChanged` view models, `ICommand`, MAUI Shell navigation and `Microsoft.Extensions.DependencyInjection`.
+- MvvmCross has been replaced by plain MAUI MVVM: `INotifyPropertyChanged` view models, `ICommand`, MAUI `NavigationPage` navigation and `Microsoft.Extensions.DependencyInjection`.
 - `Acr.UserDialogs` has been replaced by `IMauiDialogService`.
 - `Plugin.BLE` is kept for Bluetooth LE.
 - The per-reader library variants have been replaced by the single unified `CSLibrary2026` API.

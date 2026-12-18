@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelSpecialFunctionsMenu"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageSpecialFunctionsMenu"
+             Title="Special Functions">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross
+        - PageSpecialFunctionsMenu page.
+        - The screen is a simple menu of large buttons, exactly like the legacy page: one button
+          per supported special function.
+    -->
+    <ScrollView>
+        <StackLayout Padding="5" Margin="0,10,0,0">
+
+            <Button Text="Multi Bank Inventory"
+                    FontSize="Large"
+                    Command="{Binding MultiBankInventoryButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+            <Button Text="Impinj Special Features"
+                    FontSize="Large"
+                    Command="{Binding ImpinjSpecialFeaturesButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+            <Button Text="Magnus S2 or S3 IC"
+                    FontSize="Large"
+                    Command="{Binding RFMicroButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+            <Button Text="EL-N2ESL CS6861"
+                    FontSize="Large"
+                    Command="{Binding N2ESLButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+            <Button Text="Kiloway KX2005X-BL"
+                    FontSize="Large"
+                    Command="{Binding KilowayKX2005XBLButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+            <Button Text="Asygn"
+                    FontSize="Large"
+                    Command="{Binding AsygnButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+            <Button Text="Java Wedge Forwarder"
+                    FontSize="Large"
+                    Command="{Binding InventorytoWedgeForwarderButtonCommand}"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black" />
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

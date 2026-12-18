@@ -1,137 +1,65 @@
-﻿using CSLHandheldReader_C_Sharp_MAUIAPP.Converters;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CSLHandheldReader_C_Sharp_MAUIAPP.Converters;
 using CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views;
 using CSLHandheldReader_C_Sharp_MAUIAPP.Services;
-using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.Maui.Controls;
-using System;
-using System.Reflection;
-using System.Runtime.Intrinsics.X86;
-using System.Windows.Input;
 using static CSLibrary.RFIDDEVICE;
 
 namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 {
-    public class ViewModelMainMenu : ObservableObject
+    /// <summary>
+    /// View model of the main menu.
+    ///
+    /// Notes:
+    /// - The property names are kept identical to the legacy Xamarin.Forms/MvvmCross page so
+    ///   that the XAML bindings of <see cref="PageMainMenu"/> stay untouched.
+    /// - All reader interaction goes through GlobalVariable._reader, the single shared reader
+    ///   instance used by the whole application.
+    /// - All user facing messages go through <see cref="IMauiDialogService"/>, never through
+    ///   Page.DisplayAlert directly.
+    /// </summary>
+    public partial class ViewModelMainMenu : ObservableObject
     {
-        private string _connectedButton = "Press to Scan/Connect Reader";
-        private string _labelVoltage = "";
-        private string _connectedButtonTextColor = "Red";
-        private string _labelAppVersion = "Version MAUI";
+        private readonly IMauiDialogService _dialogService;
 
-        public ViewModelMainMenu()
+        public ViewModelMainMenu(IMauiDialogService dialogService)
         {
-            // Initialize commands
-            OnInventoryButtonCommand = new Command(OnInventoryButtonClicked);
-            OnReadWriteButtonCommand = new Command(OnReadWriteButtonClicked);
-            OnRegisterTagButtonCommand = new Command(OnRegisterTagButtonClicked);
-            OnSpecialFuncButtonCommand = new Command(OnSpecialFuncButtonClicked);
-            OnGeigerButtonCommand = new Command(OnGeigerButtonClicked);
-            OnSettingButtonCommand = new Command(OnSettingButtonClicked);
-            OnSecurityButtonCommand = new Command(OnSecurityButtonClicked);
-            OnFilterButtonCommand = new Command(OnFilterButtonClicked);
-            OnConnectButtonCommand = new Command(OnConnectButtonClicked);
+            _dialogService = dialogService ?? new MauiDialogService();
 
-            // Initialize app version based on orientation
-            UpdateAppVersionBasedOnOrientation();
-            
+            // Initialize app version
+            UpdateAppVersion();
+
             // Request permissions on Android
             GetPermission();
         }
 
-        // MUST grant location permission for Bluetooth scanning on Android
-        private async void GetPermission()
-        {
-            try
-            {
-                while (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
-                {
-                    if (await Permissions.RequestAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
-                    {
-                        // Could show a message to user about why permission is needed
-                        break;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Permission error: {ex.Message}");
-            }
-        }
-
         #region Properties
 
-        public string connectedButton
-        {
-            get => _connectedButton;
-            set
-            {
-                _connectedButton = value;
-                OnPropertyChanged();
-            }
-        }
+        [ObservableProperty]
+        public partial string connectedButton { get; set; } = "Press to Scan/Connect Reader";
 
-        public string labelVoltage
-        {
-            get => _labelVoltage;
-            set
-            {
-                _labelVoltage = value;
-                OnPropertyChanged();
-            }
-        }
+        [ObservableProperty]
+        public partial string labelVoltage { get; set; } = "";
 
-        public string connectedButtonTextColor
-        {
-            get => _connectedButtonTextColor;
-            set
-            {
-                _connectedButtonTextColor = value;
-                OnPropertyChanged();
-            }
-        }
+        [ObservableProperty]
+        public partial string connectedButtonTextColor { get; set; } = "Red";
 
-        public string labelVoltageTextColor
-        {
-            get => "Black"; // You can implement battery status logic here
-        }
+        [ObservableProperty]
+        public partial string labelAppVersion { get; set; } = "Version MAUI";
 
-        public string labelAppVersion
-        {
-            get => _labelAppVersion;
-            set
-            {
-                _labelAppVersion = value;
-                OnPropertyChanged();
-            }
-        }
+        /// <summary>
+        /// The color of the battery label: red when the battery level is low, black otherwise.
+        /// </summary>
+        public string labelVoltageTextColor => GlobalVariable._batteryLow ? "Red" : "Black";
 
         #endregion
 
-        #region Commands
-
-        public ICommand OnReadWriteButtonCommand { get; private set; }
-        public ICommand OnInventoryButtonCommand { get; private set; }
-        public ICommand OnRegisterTagButtonCommand { get; private set; }
-        public ICommand OnSpecialFuncButtonCommand { get; private set; }
-        public ICommand OnGeigerButtonCommand { get; private set; }
-        public ICommand OnSettingButtonCommand { get; private set; }
-        public ICommand OnSecurityButtonCommand { get; private set; }
-        public ICommand OnFilterButtonCommand { get; private set; }
-        public ICommand OnConnectButtonCommand { get; private set; }
-
-        #endregion
-
-
-
-
-
+        #region Lifecycle
 
         public void OnAppearing()
         {
             GlobalVariable._reader.rfid.StopOperation();
             GlobalVariable._reader.barcode.Stop();
-
-            //base.ViewAppearing();
 
             GlobalVariable._inventoryEntryPoint = 0;
 
@@ -150,6 +78,10 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         {
             SetEvent(false);
         }
+
+        #endregion
+
+        #region Event handling
 
         void SetEvent(bool onoff)
         {
@@ -175,7 +107,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 {
                     case CSLibrary.Constants.ReaderCallbackType.COMMUNICATION_ERROR:
                         {
-                            Application.Current?.MainPage?.DisplayAlert("Communication Error", "Reader communication error, Please reset reader", "OK");
+                            _ = _dialogService.ShowAlertAsync("Reader communication error, Please reset reader", "Communication Error", "OK");
                         }
                         break;
 
@@ -192,67 +124,58 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
         void VoltageEvent(object sender, CSLibrary.Notification.VoltageEventArgs e)
         {
-            if (GlobalVariable._config == null) // reader not connected
+            var config = GlobalVariable._config;
+
+            if (config == null) // reader not connected
                 return;
 
-            if (e.Voltage == 0xffff)
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                labelVoltage = "Battery ERROR"; //			3.98v
-            }
-            else
-            {
+                if (e.Voltage == 0xffff)
+                {
+                    labelVoltage = "Battery ERROR";
+                    return;
+                }
+
                 double voltage = (double)e.Voltage / 1000;
 
                 {
-                    var batlow = CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.BatteryLow(voltage);
+                    var batlow = ClassBattery.BatteryLow(voltage);
 
-                    if (GlobalVariable._batteryLow && batlow == CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.BATTERYLEVELSTATUS.NORMAL)
+                    if (GlobalVariable._batteryLow && batlow == ClassBattery.BATTERYLEVELSTATUS.NORMAL)
                     {
                         GlobalVariable._batteryLow = false;
                         OnPropertyChanged(nameof(labelVoltageTextColor));
                     }
-                    else
-                        if (!GlobalVariable._batteryLow && batlow != CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.BATTERYLEVELSTATUS.NORMAL)
+                    else if (!GlobalVariable._batteryLow && batlow != ClassBattery.BATTERYLEVELSTATUS.NORMAL)
+                    {
+                        GlobalVariable._batteryLow = true;
+
+                        if (batlow == ClassBattery.BATTERYLEVELSTATUS.LOW)
                         {
-                            GlobalVariable._batteryLow = true;
-
-                            if (batlow == CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.BATTERYLEVELSTATUS.LOW)
-                            {
-                                MainThread.BeginInvokeOnMainThread(async () =>
-                                {
-                                    await Application.Current?.MainPage?.DisplayAlert("Battery Warning", "20% Battery Life Left, Please Recharge RFID Reader or Replace Freshly Charged Battery", "OK");
-                                });
-                            }
-                            //else if (batlow == ClassBattery.BATTERYLEVELSTATUS.LOW_17)
-                            //{
-                            //    MainThread.BeginInvokeOnMainThread(async () =>
-                            //    {
-                            //        await Application.Current?.MainPage?.DisplayAlert("Battery Warning", "8% Battery Life Left, Please Recharge RFID Reader or Replace with Freshly Charged Battery", "OK");
-                            //    });
-                            //}
-
-                            OnPropertyChanged(nameof(labelVoltageTextColor));
+                            _ = _dialogService.ShowAlertAsync("20% Battery Life Left, Please Recharge RFID Reader or Replace Freshly Charged Battery", "Battery Warning", "OK");
                         }
+
+                        OnPropertyChanged(nameof(labelVoltageTextColor));
+                    }
                 }
 
-                switch (GlobalVariable._config.BatteryLevelIndicatorFormat)
+                switch (config.BatteryLevelIndicatorFormat)
                 {
                     case 0:
-                        labelVoltage = "Battery " + voltage.ToString("0.000") + "v"; //			v
+                        labelVoltage = "Battery " + voltage.ToString("0.000") + "v";
                         break;
 
                     default:
-                        labelVoltage = "Battery " + CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.Voltage2Percent(voltage).ToString("0") + "%" + " " + voltage.ToString("0.000") + "v"; //			%
+                        labelVoltage = "Battery " + ClassBattery.Voltage2Percent(voltage).ToString("0") + "%" + " " + voltage.ToString("0.000") + "v";
                         break;
                 }
-            }
-
-            OnPropertyChanged(nameof(labelVoltage));
+            });
         }
 
         void HotKeys_OnKeyEvent(object sender, CSLibrary.Notification.HotKeyEventArgs e)
         {
-/*            if (GlobalVariable._config == null) // reader not connected
+            /*            if (GlobalVariable._config == null) // reader not connected
                 return;
 
             if (e.KeyCode == CSLibrary.Notification.Key.BUTTON)
@@ -273,12 +196,12 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                             {
                                 case CONFIG.MAINMENUSHORTCUT.FUNCTION.INVENTORY:
                                     GlobalVariable._inventoryEntryPoint = 0;
-                                    OnInventoryButtonClicked();
+                                    InventoryButtonAsync();
                                     break;
 
                                 case CONFIG.MAINMENUSHORTCUT.FUNCTION.BARCODE:
                                     GlobalVariable._inventoryEntryPoint = 1;
-                                    OnInventoryButtonClicked();
+                                    InventoryButtonAsync();
                                     break;
                             }
 
@@ -287,7 +210,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                     }
                 }
             }
-*/
+            */
         }
 
         void StateChangedEvent(object sender, CSLibrary.Events.OnStateChangedEventArgs e)
@@ -302,8 +225,6 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 GlobalVariable._config.Load(GlobalVariable._readerID);
 
                 {
-                    //_ = BleMvxApplication.LoadConfig(BleMvxApplication._deviceinfo.Id.ToString(), BleMvxApplication._reader.rfid.GetModel(), (int)BleMvxApplication._reader.rfid.GetCountry());
-                    //BleMvxApplication._config.readerID = BleMvxApplication._deviceinfo.Id.ToString();
                     if (GlobalVariable._reader.rfid.GetModel() == MODEL.CS710S)
                     {
                         if (new Version(GlobalVariable._reader.rfid.GetFirmwareVersionString()) < new Version("2.1.2"))
@@ -326,9 +247,14 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 }
 
                 // System Setting
-                //                Xamarin.Essentials.DeviceDisplay.KeepScreenOn = BleMvxApplication._config._keepScreenOn;
+                //                Xamarin.Essentials.DeviceDisplay.KeepScreenOn = GlobalVariable._config._keepScreenOn;
                 GlobalVariable._batteryLow = false;
-                OnPropertyChanged(nameof(labelVoltageTextColor));
+                // This handler is called from the reader callback thread, so the bound
+                // property has to be refreshed on the UI thread: WinUI 3 rejects a
+                // binding update from another thread with 0x8001010E, and the exception
+                // is swallowed by the packet processor, which would abort the rest of
+                // the initialization (antenna, power, battery polling, power boost).
+                MainThread.BeginInvokeOnMainThread(() => OnPropertyChanged(nameof(labelVoltageTextColor)));
 
                 // Set Country and Region information
                 if (GlobalVariable._config.RFID_Region == "" || GlobalVariable._config.readerModel != GlobalVariable._reader.rfid.GetModel())
@@ -357,9 +283,9 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
                 if ((GlobalVariable._reader.bluetoothIC.GetFirmwareVersion() & 0x0F0000) != 0x030000) // ignore CS463
                     /*
-                if (BleMvxApplication._reader.rfid.GetFirmwareVersion() < 0x0002061D || BleMvxApplication._reader.siliconlabIC.GetFirmwareVersion() < 0x00010010 || BleMvxApplication._reader.bluetoothIC.GetFirmwareVersion() < 0x00010011)
+                if (GlobalVariable._reader.rfid.GetFirmwareVersion() < 0x0002061D || GlobalVariable._reader.siliconlabIC.GetFirmwareVersion() < 0x00010010 || GlobalVariable._reader.bluetoothIC.GetFirmwareVersion() < 0x00010011)
                 {
-                    _userDialogs.AlertAsync("Firmware too old" + Environment.NewLine + 
+                    _userDialogs.AlertAsync("Firmware too old" + Environment.NewLine +
                                             "Please upgrade firmware to at least :" + Environment.NewLine +
                                             "RFID Processor firmware: V2.6.44" + Environment.NewLine +
                                             "SiliconLab Firmware: V1.0.16" + Environment.NewLine +
@@ -372,117 +298,96 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             }
         }
 
+        #endregion
+
         #region Command Implementations
 
-        private void OnReadWriteButtonClicked()
+        [RelayCommand]
+        private async Task ReadWriteButtonAsync()
         {
-            // TODO: Check reader connection status
-            // if (reader not connected) return;
-            
-            // Navigate to Read/Write page
-            // Application.Current.MainPage.Navigation.PushAsync(new PageReadWrite());
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageReadWrite());
         }
 
-        private void OnInventoryButtonClicked()
+        [RelayCommand]
+        private async Task InventoryButtonAsync()
         {
-            // TODO: Check reader connection status and BLE busy state
-            // if (reader not connected) return;
-            
-            // Navigate to Inventory page
-            try
-            {
-                var inventoryPage = new CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageInventory();
-                Shell.Current?.Navigation.PushAsync(inventoryPage);
-            }
-            catch (Exception ex)
-            {
-                // Handle navigation error
-                System.Diagnostics.Debug.WriteLine($"Navigation error: {ex.Message}");
-            }
+            if (!await RequireIdleReaderAsync())
+                return;
+
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageInventoryTabs());
         }
 
-        private void OnRegisterTagButtonClicked()
+        [RelayCommand]
+        private async Task RegisterTagButtonAsync()
         {
-            // TODO: Check reader connection status
-            // if (reader not connected) return;
-            
-            // Navigate to Register Tag page
-            // Application.Current.MainPage.Navigation.PushAsync(new PageRegisterTag());
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageRegisterTag());
         }
 
-        private void OnSpecialFuncButtonClicked()
+        [RelayCommand]
+        private async Task SpecialFuncButtonAsync()
         {
-            // TODO: Check reader connection status
-            // if (reader not connected) return;
-            
-            // Navigate to Special Functions page
-            // Application.Current.MainPage.Navigation.PushAsync(new PageSpecialFunctions());
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageSpecialFunctionsMenu());
         }
 
-        private void OnGeigerButtonClicked()
+        [RelayCommand]
+        private async Task GeigerButtonAsync()
         {
-            // TODO: Check reader connection status
-            // if (reader not connected) return;
-            
-            // Navigate to Geiger page
-            // Application.Current.MainPage.Navigation.PushAsync(new PageGeiger());
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageGeiger());
         }
 
-        private void OnSettingButtonClicked()
+        [RelayCommand]
+        private async Task SettingButtonAsync()
         {
-            // TODO: Check reader connection status and BLE busy state
-            // if (reader not connected) return;
+            if (!await RequireIdleReaderAsync())
+                return;
 
-            // Navigate to Settings page
-            try
-            {
-                var PageSettings = new CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageSetting();
-                Shell.Current?.Navigation.PushAsync(PageSettings);
-            }
-            catch (Exception ex)
-            {
-                // Handle navigation error
-                System.Diagnostics.Debug.WriteLine($"Navigation error: {ex.Message}");
-            }
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageSetting());
         }
 
-        private void OnSecurityButtonClicked()
+        [RelayCommand]
+        private async Task SecurityButtonAsync()
         {
-            // TODO: Check reader connection status
-            // if (reader not connected) return;
-            
-            // Navigate to Security page
-            // Application.Current.MainPage.Navigation.PushAsync(new PageSecurity());
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageSecurityKill());
         }
 
-        private void OnFilterButtonClicked()
+        [RelayCommand]
+        private async Task FilterButtonAsync()
         {
-            // TODO: Check reader connection status
-            // if (reader not connected) return;
-            
-            // Navigate to Filter page
-            // Application.Current.MainPage.Navigation.PushAsync(new PageFilter());
+            if (!await RequireReaderAsync())
+                return;
+
+            await PushPageAsync(() => new PageFilter());
         }
 
-        private void OnConnectButtonClicked()
+        [RelayCommand]
+        private async Task ConnectButtonAsync()
         {
-            // TODO: Replace with actual reader busy check when GlobalVariable is implemented
-            // if (GlobalVariable._reader.BLEBusy)
-            // {
-            //     ShowAlert("Configuring Reader, Please Wait");
-            //     return;
-            // }
-
-            // Initialize selection variables
-            // TODO: Replace with actual GlobalVariable when implemented
-            // GlobalVariable._SELECT_EPC = "";
-            // GlobalVariable._SELECT_PC = 3000;
-            // GlobalVariable._PREFILTER_MASK_EPC = "";
-            // etc...
+            if (!await RequireIdleReaderAsync())
+                return;
 
             // for Geiger and Read/Write
             GlobalVariable._SELECT_EPC = "";
-            //BleMvxApplication._SELECT_EPC = "E280115020001144766E1800"; // for testing
             GlobalVariable._SELECT_PC = 3000;
 
             // for PreFilter
@@ -499,16 +404,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
             labelVoltage = "";
 
-            try
-            {
-                var deviceListPage = new CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageDeviceList();
-                Shell.Current?.Navigation.PushAsync(deviceListPage);
-            }
-            catch (Exception ex)
-            {
-                // Handle navigation error
-                System.Diagnostics.Debug.WriteLine($"Navigation error: {ex.Message}");
-            }
+            await PushPageAsync(() => new PageDeviceList());
 
             CheckConnection();
         }
@@ -518,35 +414,81 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         #region Helper Methods
 
         /// <summary>
-        /// Updates the app version string based on screen orientation
+        /// True when a reader is connected.
         /// </summary>
-        /// <param name="isLandscape">True if in landscape mode, false for portrait</param>
-        public void UpdateAppVersionForOrientation(bool isLandscape)
+        private static bool IsReaderConnected()
         {
-            string version = Tools.GetAppVersion();
-            
-            if (isLandscape)
-                labelAppVersion = "Version " + version;
-            else
-                labelAppVersion = "Version\n" + version;
+            return GlobalVariable._reader.Status != CSLibrary.HighLevelInterface.READERSTATE.DISCONNECT;
         }
 
         /// <summary>
-        /// Internal method to update app version based on current orientation
-        /// This is a fallback method that assumes portrait mode initially
+        /// Shows the "reader not connected" message and returns false when no reader is connected.
         /// </summary>
-        private void UpdateAppVersionBasedOnOrientation()
+        private async Task<bool> RequireReaderAsync()
         {
-            // Default to portrait mode on initialization
-            // The actual orientation will be set when the page appears
-            UpdateAppVersionForOrientation(false);
+            if (IsReaderConnected())
+                return true;
+
+            await _dialogService.ShowToastAsync("Reader NOT connected\n\nPlease connect to reader first!!!", ToastLevel.Warning, 2500);
+
+            return false;
+        }
+
+        /// <summary>
+        /// Shows the "reader is busy" message and returns false when the reader is still
+        /// processing a previous command.
+        /// </summary>
+        private async Task<bool> RequireIdleReaderAsync()
+        {
+            if (!GlobalVariable._reader.BLEBusy)
+                return true;
+
+            await _dialogService.ShowToastAsync("Configuring Reader, Please Wait", ToastLevel.Info, 1000);
+
+            return false;
+        }
+
+        /// <summary>
+        /// Informs the user that a screen of the legacy application has not been ported yet.
+        /// </summary>
+        private async Task ShowNotPortedAsync(string screenName)
+        {
+            await _dialogService.ShowAlertAsync($"The {screenName} screen has not been ported to MAUI yet.", "Not Available Yet", "OK");
+        }
+
+        /// <summary>
+        /// Pushes a page on the navigation stack of the application.
+        /// </summary>
+        private async Task PushPageAsync(Func<Page> pageFactory)
+        {
+            try
+            {
+                await AppNavigation.PushAsync(pageFactory());
+            }
+            catch (Exception ex)
+            {
+                // Handle navigation error
+                System.Diagnostics.Debug.WriteLine($"Navigation error: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Updates the app version string shown in the navigation bar.
+        ///
+        /// The version is always rendered on a single line: the native navigation bar has a
+        /// fixed height and is not allowed to grow, so a two line version would not be
+        /// hosted by the bar in portrait.
+        /// </summary>
+        public void UpdateAppVersion()
+        {
+            labelAppVersion = "Version " + Tools.GetAppVersion();
         }
 
         private void CheckConnection()
         {
-            if (GlobalVariable._reader.Status != CSLibrary.HighLevelInterface.READERSTATE.DISCONNECT)
+            if (IsReaderConnected())
             {
-                connectedButton = "Connected to " + GlobalVariable._reader.ReaderName + "/Select Another";
+                connectedButton = "Connected to " + GetReaderDisplayName() + " /Select Another";
                 connectedButtonTextColor = "Blue";
             }
             else
@@ -554,16 +496,69 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 connectedButton = "Press to Scan/Connect Reader";
                 connectedButtonTextColor = "Red";
             }
-
-            OnPropertyChanged(nameof(connectedButton));
-            OnPropertyChanged(nameof(connectedButtonTextColor));
         }
 
-        private void ShowConnectionWarningMessage()
+        /// <summary>
+        /// The name of the connected reader followed by its connection identifier
+        /// (the BLE device id or the IP address). The reader name is read from the reader
+        /// itself, therefore it is guarded because the reader modules are only available
+        /// while a reader is connected.
+        /// </summary>
+        private string GetReaderDisplayName()
         {
-            // TODO: Implement user dialog
-            // string connectWarningMsg = "Reader NOT connected\n\nPlease connect to reader first!!!";
-            // Show dialog or toast message
+            string name;
+
+            try
+            {
+                name = GlobalVariable._reader.ReaderName;
+            }
+            catch (Exception)
+            {
+                name = "";
+            }
+
+            if (string.IsNullOrEmpty(name))
+                name = GlobalVariable._readerID;
+
+            if (string.IsNullOrEmpty(GlobalVariable._readerID) || GlobalVariable._readerID == name)
+                return name;
+
+            return name + " (" + GlobalVariable._readerID + ")";
+        }
+
+        /// <summary>
+        /// MUST grant location permission for Bluetooth scanning on Android.
+        /// The explanation is shown before the permission is requested, the same way the
+        /// legacy Xamarin.Forms application did.
+        /// </summary>
+        private async void GetPermission()
+        {
+            try
+            {
+                if (DeviceInfo.Platform != DevicePlatform.Android)
+                    return;
+
+                if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted)
+                    return;
+
+                await _dialogService.ShowAlertAsync(
+                    "This app collects location data in the background.  In terms of the features using this location data in the background, this App collects location data when it is reading temperature RFID tag in the “Magnus S3 with GPS for Advantech” page.  The purpose of this is to correlate the RFID tag with the actual GNSS location of the tag.  In other words, this is to track the physical location of the logistics item tagged with the RFID tag.",
+                    "Location Permission",
+                    "OK");
+
+                while (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+                {
+                    if (await Permissions.RequestAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+                    {
+                        // Could show a message to user about why permission is needed
+                        break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Permission error: {ex.Message}");
+            }
         }
 
         #endregion

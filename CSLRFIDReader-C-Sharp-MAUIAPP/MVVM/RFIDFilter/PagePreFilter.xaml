@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelPreFilter"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PagePreFilter"
+             Title="PreFilter">
+
+    <!--
+        This is the MAUI port of the legacy Xamarin.Forms PagePreFilter page.
+        The mask, the bank, the offset and the enable flag are the pre filter that the reader
+        applies before an inventory starts. They are edited and saved here, the inventory page
+        reads them from GlobalVariable when it configures the reader.
+    -->
+    <ScrollView>
+        <StackLayout Padding="10, 20, 0, 0">
+
+            <Label Text="Mask data" />
+            <Entry Text="{Binding MaskData, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Bank " WidthRequest="100" VerticalOptions="Center" />
+                <Button Text="{Binding BankText}"
+                        HorizontalOptions="FillAndExpand"
+                        TextColor="Black"
+                        BackgroundColor="#C3C3C3"
+                        Command="{Binding SelectBankCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Offset (bits)" WidthRequest="100" VerticalOptions="Center" />
+                <Entry Text="{Binding MaskOffset, Mode=TwoWay}"
+                       HorizontalOptions="FillAndExpand"
+                       Keyboard="Numeric" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Enable Filter" WidthRequest="100" VerticalOptions="Center" />
+                <Switch IsToggled="{Binding EnableFilter, Mode=TwoWay}" VerticalOptions="Center" />
+            </StackLayout>
+
+            <Button Text="SAVE"
+                    FontSize="Large"
+                    HorizontalOptions="FillAndExpand"
+                    BackgroundColor="#C3C3C3"
+                    TextColor="Black"
+                    Command="{Binding SaveCommand}" />
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

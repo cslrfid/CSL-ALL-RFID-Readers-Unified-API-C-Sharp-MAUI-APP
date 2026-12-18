@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelBarcodeScan"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageBarcodeScan"
+             Title="Barcode Scan">
+
+    <StackLayout Margin="20">
+        <ListView ItemsSource="{Binding BarcodeData}" HasUnevenRows="True">
+
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <ViewCell>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.9*" />
+                                <ColumnDefinition Width="0.1*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Label Text="{Binding Code}" VerticalTextAlignment="Center" />
+                            <Label Grid.Column="1" Text="{Binding Count}" VerticalTextAlignment="Center" HorizontalTextAlignment="Start" />
+                        </Grid>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <VerticalStackLayout Spacing="10">
+
+            <Button Text="{Binding StartScanButtonText}" FontSize="Large" Command="{Binding StartScanButtonCommand}" HeightRequest="50" />
+
+            <Grid HeightRequest="50">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Text="Clear" FontSize="Large" Command="{Binding ClearButtonCommand}" />
+                <Button Grid.Column="1" Text="Send" FontSize="Large" Command="{Binding SendButtonCommand}" />
+                <Button Grid.Column="2" Text="Share" FontSize="Large" Command="{Binding ShareButtonCommand}" />
+                <Button Grid.Column="3" Text="Save" FontSize="Large" Command="{Binding SaveButtonCommand}" />
+            </Grid>
+
+        </VerticalStackLayout>
+
+    </StackLayout>
+
+</ContentPage>

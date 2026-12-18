@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelRFMicroNickname"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageRFMicroNickname"
+             Title="Tag Nickname List">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross PageRFMicroNickname page.
+        - The list of the nicknames is shared by the inventory pages of the Magnus S2 or S3 IC
+        feature, the page itself is read only.
+    -->
+    <StackLayout>
+
+        <ListView x:Name="liewViewTagData" ItemsSource="{Binding TagNicknameList}">
+
+            <ListView.Header>
+                <StackLayout BackgroundColor="#cccccc">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.7*" />
+                            <ColumnDefinition Width="0.3*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Text="EPC" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" />
+                        <Label Grid.Column="1" Text="Nickname" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" HorizontalOptions="CenterAndExpand" LineBreakMode="WordWrap" />
+                    </Grid>
+                </StackLayout>
+            </ListView.Header>
+
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:RFMicroTagNicknameViewModel">
+                    <ViewCell>
+                        <StackLayout Orientation="Vertical">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.7*" />
+                                    <ColumnDefinition Width="0.3*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Text="{Binding EPC}" VerticalTextAlignment="Start" FontSize="Small" />
+                                <Label Grid.Column="1" Text="{Binding Nickname}" VerticalTextAlignment="Start" />
+                            </Grid>
+                        </StackLayout>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+
+        </ListView>
+
+    </StackLayout>
+
+</ContentPage>

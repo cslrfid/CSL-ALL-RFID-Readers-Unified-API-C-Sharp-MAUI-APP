@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelSecurityKill"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageKill"
+             Title="Kill Tag">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms PageKill page.
+        - The tag is selected by its EPC, the kill command uses the kill password.
+    -->
+    <ScrollView>
+        <StackLayout Padding="10, 20, 10, 0" Spacing="6">
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Selected EPC" WidthRequest="70" VerticalOptions="Center" />
+                <Entry Text="{Binding KillSelectedEpc, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Kill PWD" WidthRequest="70" VerticalOptions="Center" />
+                <Entry Text="{Binding KillPassword, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal" HorizontalOptions="Center">
+                <Button Text="Kill Tag" FontSize="18" Command="{Binding KillTagButtonCommand}" />
+            </StackLayout>
+
+            <Label Text="{Binding KillStatus}" HorizontalOptions="Center" />
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

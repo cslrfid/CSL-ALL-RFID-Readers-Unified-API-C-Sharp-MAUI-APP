@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using CSLHandheldReader_C_Sharp_MAUIAPP.Services;
+using Plugin.Maui.Audio;
 
 namespace CSLHandheldReader_C_Sharp_MAUIAPP
 {
@@ -17,6 +18,10 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP
                 });
 
             builder.Services.AddSingleton<IMauiDialogService, MauiDialogService>();
+
+            // The reader beeps (Geiger search) are played with the sounds of Resources\Music.
+            // The audio manager has to be registered, otherwise IAudioManager cannot be resolved.
+            builder.AddAudio();
 
 #if DEBUG
     		builder.Logging.AddDebug();

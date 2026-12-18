@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelRFMicroS3Inventory"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageRFMicronS3Inventory"
+             Title="Temp/Humidity Inventory">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross PageRFMicronS3Inventory page.
+        - The list of the tags is bound to the TagInfoList of the view model, the reader raises
+        the tags on its own callback thread, therefore the bound properties are updated on the UI
+        thread by the view model.
+        - The legacy page opened the read temperature page when a row was selected, that page is
+        not ported yet, therefore the rows are not selectable.
+    -->
+    <StackLayout>
+
+        <Label Text="Warning: OCRSSI > 18, temperature not accurate" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" />
+        <Label Text="Please move reader farther away or reduce power" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" />
+
+        <ListView x:Name="liewViewTagData" ItemsSource="{Binding TagInfoList}">
+
+            <ListView.Header>
+                <StackLayout BackgroundColor="#cccccc">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.66*" />
+                            <ColumnDefinition Width="0.12*" />
+                            <ColumnDefinition Width="0.14*" />
+                            <ColumnDefinition Width="0.08*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Text="EPC" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" />
+                        <Label Grid.Column="1" Text="OC RSSI" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" HorizontalOptions="CenterAndExpand" LineBreakMode="WordWrap" />
+                        <Label Grid.Column="2" Text="{Binding SensorValueTitle}" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" />
+                        <Label Grid.Column="3" Text="#" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" FontSize="Small" VerticalOptions="CenterAndExpand" />
+                    </Grid>
+                </StackLayout>
+            </ListView.Header>
+
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:RFMicroTagInfoViewModel">
+                    <ViewCell>
+                        <StackLayout Orientation="Vertical">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.66*" />
+                                    <ColumnDefinition Width="0.12*" />
+                                    <ColumnDefinition Width="0.14*" />
+                                    <ColumnDefinition Width="0.08*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Text="{Binding DisplayName}" VerticalTextAlignment="Start" FontSize="Small" />
+                                <Label Grid.Column="1" Text="{Binding OCRSSI}" VerticalTextAlignment="Start" HorizontalTextAlignment="Center" TextColor="{Binding RSSIColor}" />
+                                <Label Grid.Column="2" Text="{Binding SensorAvgValue}" VerticalTextAlignment="Start" HorizontalTextAlignment="Start" TextColor="{Binding ValueColor}" />
+                                <Label Grid.Column="3" Text="{Binding SucessCount}" VerticalTextAlignment="Start" HorizontalTextAlignment="Center" />
+                            </Grid>
+                        </StackLayout>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+
+        </ListView>
+
+        <StackLayout Orientation="Vertical" VerticalOptions="EndAndExpand">
+
+            <Button Text="{Binding StartInventoryButtonText}" FontSize="Large" Command="{Binding StartInventoryButtonCommand}" />
+
+            <StackLayout Orientation="Horizontal">
+                <Button Text="Clear" FontSize="Large" Command="{Binding ClearButtonCommand}" HorizontalOptions="CenterAndExpand" />
+                <Button Text="Share" FontSize="Large" Command="{Binding ShareDataButtonCommand}" HorizontalOptions="CenterAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="{Binding CurrentPower}" FontSize="Small" HorizontalOptions="Start" VerticalOptions="CenterAndExpand" />
+                <Label Text="{Binding InventoryTime}" FontSize="Small" HorizontalOptions="CenterAndExpand" VerticalOptions="CenterAndExpand" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="{Binding NumberOfTagsText}" FontSize="Small" HorizontalOptions="StartAndExpand" VerticalOptions="CenterAndExpand" />
+                <Label Text="{Binding LabelVoltage}" FontSize="Small" HorizontalOptions="CenterAndExpand" VerticalOptions="CenterAndExpand" />
+                <Label Text="{Binding TagPerSecondText}" FontSize="Small" HorizontalOptions="EndAndExpand" VerticalOptions="CenterAndExpand" />
+            </StackLayout>
+
+        </StackLayout>
+
+    </StackLayout>
+
+</ContentPage>

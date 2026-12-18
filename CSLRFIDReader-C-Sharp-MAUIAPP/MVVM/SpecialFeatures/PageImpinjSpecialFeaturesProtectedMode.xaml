@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelImpinjSpecialFeaturesProtectedMode"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageImpinjSpecialFeaturesProtectedMode"
+             Title="Impinj Special Features Protected Mode">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross
+        PageImpinjSpecialFeaturesProtectedMode page.
+        - The entries and the switches are bound two way to the view model, the config word of the
+        tag is read into the switches and it is written from them.
+    -->
+    <ScrollView>
+        <StackLayout Padding="5, 3, 5, 0">
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Tag Model" WidthRequest="70" VerticalOptions="Center" />
+                <Button x:Name="buttonTagModel" Text="{Binding ButtonTagModelText, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Label Text="Selected Mask" VerticalOptions="End" />
+            <Entry x:Name="entrySelectedMask" Text="{Binding EntrySelectedEPC, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Access PWD" WidthRequest="140" VerticalOptions="Center" />
+                <Entry Text="{Binding EntrySelectedPWD, Mode=TwoWay}" HorizontalOptions="FillAndExpand" />
+            </StackLayout>
+
+            <Label Text="Config Word Setting" FontSize="Large" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Disable AutoTune" WidthRequest="140" VerticalOptions="Center" />
+                <Switch x:Name="switchDisableAutoTune" IsToggled="{Binding SwitchDisableAutoTuneIsToggled, Mode=TwoWay}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Enable Protect" WidthRequest="140" VerticalOptions="Center" />
+                <Switch x:Name="switchEnableProtect" IsToggled="{Binding SwitchEnableProtectToggled, Mode=TwoWay}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Enable Short Range" WidthRequest="140" VerticalOptions="Center" />
+                <Switch x:Name="switchEnableShortRange" IsToggled="{Binding SwitchEnableShortRangeIsToggled, Mode=TwoWay}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="Enable Unkillable" WidthRequest="140" VerticalOptions="Center" />
+                <Switch x:Name="switchEnableUnkillable" IsToggled="{Binding SwitchEnableUnkillableIsToggled, Mode=TwoWay}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand">
+                <Button Text="Read Config Word (Normal Mode)" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding NormalReadConfigWordCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand">
+                <Button Text="Write Config Word (Normal Mode)" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding NormalWriteConfigWordCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand">
+                <Button Text="Read Config Word (Protect Mode)" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding ProtectReadConfigWordCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand">
+                <Button Text="Write Config Word (Protect Mode)" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding ProtectWriteConfigWordCommand}" />
+            </StackLayout>
+
+            <StackLayout Orientation="Vertical" HorizontalOptions="FillAndExpand">
+                <Button Text="Resume invisible tag to normal (Protect Mode to normal)" FontSize="Large" BackgroundColor="#C3C3C3" Command="{Binding ResumeInvisibleTagToNormalCommand}" />
+            </StackLayout>
+
+        </StackLayout>
+    </ScrollView>
+
+</ContentPage>

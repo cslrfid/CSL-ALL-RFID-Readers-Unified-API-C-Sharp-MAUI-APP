@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels"
+             x:DataType="local:ViewModelMultiBankInventory"
+             x:Class="CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views.PageMultiBankInventory"
+             Title="Multi Bank Inventory">
+
+    <!--
+        Notes:
+        - This is the MAUI port of the legacy Xamarin.Forms/MvvmCross PageMultiBankInventory page.
+        - The list of the tags is bound to the TagInfoList of the view model, the reader raises
+        the tags on its own callback thread, therefore the bound properties are updated on the UI
+        thread by the view model.
+    -->
+    <StackLayout>
+        <ListView x:Name="liewViewTagData" ItemsSource="{Binding TagInfoList}" HasUnevenRows="True">
+
+            <ListView.Header>
+                <StackLayout Padding="10,5,0,5" BackgroundColor="#cccccc">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.8*" />
+                            <ColumnDefinition Width="0.2*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Text="EPC" VerticalTextAlignment="Center" FontSize="Small" />
+                        <Label Grid.Column="1" Text="RSSI" VerticalTextAlignment="Center" HorizontalTextAlignment="Start" FontSize="Small" />
+                    </Grid>
+                </StackLayout>
+            </ListView.Header>
+
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:TagInfoViewModel">
+                    <ViewCell>
+                        <StackLayout Orientation="Vertical">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.8*" />
+                                    <ColumnDefinition Width="0.2*" />
+                                </Grid.ColumnDefinitions>
+                                <Label Text="{Binding EPC}" VerticalTextAlignment="Center" FontSize="Small" />
+                                <Label Grid.Column="1" Text="{Binding RSSI}" VerticalTextAlignment="Center" HorizontalTextAlignment="Start" />
+                            </Grid>
+
+                            <Label Text="{Binding Bank1Data}" VerticalTextAlignment="Center" FontSize="Small" />
+                            <Label Text="{Binding Bank2Data}" VerticalTextAlignment="Center" FontSize="Small" />
+
+                        </StackLayout>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+
+        </ListView>
+
+        <StackLayout Orientation="Vertical" VerticalOptions="EndAndExpand">
+            <Button Text="{Binding StartInventoryButtonText}" FontSize="Large" Command="{Binding StartInventoryButtonCommand}" />
+            <Button Text="Clear" FontSize="Large" Command="{Binding ClearButtonCommand}" />
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="{Binding FilterIndicator}" FontSize="Small" TextColor="Red" HorizontalOptions="Start" VerticalTextAlignment="End" />
+                <Label Text="{Binding InventoryTime}" FontSize="Small" HorizontalOptions="CenterAndExpand" VerticalOptions="End" />
+            </StackLayout>
+
+            <StackLayout Orientation="Horizontal">
+                <Label Text="{Binding NumberOfTagsText}" FontSize="Small" HorizontalOptions="StartAndExpand" VerticalOptions="CenterAndExpand" />
+                <Label Text="{Binding LabelVoltage}" FontSize="Small" HorizontalOptions="CenterAndExpand" VerticalOptions="CenterAndExpand" />
+                <Label Text="{Binding TagPerSecondText}" FontSize="Small" HorizontalOptions="EndAndExpand" VerticalOptions="CenterAndExpand" />
+            </StackLayout>
+        </StackLayout>
+
+    </StackLayout>
+
+</ContentPage>
