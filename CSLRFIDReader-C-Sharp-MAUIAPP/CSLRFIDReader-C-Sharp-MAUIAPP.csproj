@@ -45,6 +45,8 @@
 		<GenerateTestArtifacts>False</GenerateTestArtifacts>
 		<AppInstallerUri>C:\Projects\GitHub\CSLRFIDReader-C-Sharp-MAUIAPP\WindowsInstaller</AppInstallerUri>
 		<HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+		<AssemblyVersion>1.0.1</AssemblyVersion>
+		<FileVersion>1.0.1</FileVersion>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)'=='Debug'">

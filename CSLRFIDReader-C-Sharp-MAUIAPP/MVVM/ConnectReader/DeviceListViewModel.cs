@@ -537,6 +537,14 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             // Show success message
             await _dialogService.ShowToastAsync("Initializing Reader, Please Wait.", ToastLevel.Success, 10000);
 
+            // The configuration of the reader is created here: the library raises
+            // RFState.INITIALIZATION_COMPLETE only for the readers of the CS108 and the
+            // CS710S family, the readers that are connected over TCP/IP (the CS203X for
+            // example) are configured right after they have been connected.
+            // The commands of the reader are blocking, therefore they are not sent from
+            // the thread of the user interface.
+            await Task.Run(() => ReaderConfiguration.Initialize());
+
             return true;
         }
 

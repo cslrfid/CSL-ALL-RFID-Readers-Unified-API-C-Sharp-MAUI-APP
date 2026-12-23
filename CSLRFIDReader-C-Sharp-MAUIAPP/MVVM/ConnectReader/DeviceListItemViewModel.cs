@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CSLibrary.NetFinder;
+using CSLibrary.Tools;
 using Plugin.BLE.Abstractions.Contracts;
-using static CSLibrary.RFIDDEVICE;
 
 namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 {
@@ -49,11 +49,18 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         }
 
         /// <summary>
-        /// The model of the reader, when the search was able to determine it. The readers
-        /// that answer over TCP/IP do not report their model at all, it is read from the
-        /// OEM information of the reader after the connection has been established.
+        /// The type of the reader: the CSL reader model number when the protocol
+        /// of the reader identifies a single reader model, the reader models that
+        /// can speak the protocol when the protocol is shared, and the command set
+        /// family of the protocol when no reader model is known.
         /// </summary>
-        public string Model => Reader.Model != MODEL.UNKNOWN ? Reader.Model.ToString() : "unknown";
+        /// <remarks>
+        /// The library resolves the type, so every application of the reader family
+        /// names a reader the same way. The reader itself does not report its
+        /// model before the connection has been established, so the protocol of
+        /// the search result is what the type is resolved from.
+        /// </remarks>
+        public string ReaderType => RFIDReaderTypeMap.GetReaderType(Reader.Protocol);
 
         /// <summary>
         /// The protocol of the reader. The protocol decides how the reader is connected,

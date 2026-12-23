@@ -221,9 +221,11 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             }
             else
             {
-                for (int cnt = 0; cnt < GlobalVariable._reader.rfid.GetAntennaPort(); cnt++)
+                // The power level is applied to the antenna ports of the reader, which
+                // follow the model of the reader.
+                foreach (ReaderAntennaPort port in ReaderAntenna.GetPorts())
                 {
-                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[cnt], cnt);
+                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[port.Port], port.Port);
                 }
             }
         }
@@ -247,19 +249,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 rfid.SetIntraPacketDelayTime((uint)config.RFID_IntraPacketDelayTime); // for CS710S only
                 rfid.SetDuplicateEliminationRollingWindow(config.RFID_DuplicateEliminationRollingWindow);
 
-                switch (rfid.GetModel())
-                {
-                    case CSLibrary.RFIDDEVICE.MODEL.CS710S:
-                        if (rfid.GetCountry() == 1)
-                            rfid.SetCurrentLinkProfile(241);
-                        else
-                            rfid.SetCurrentLinkProfile(244);
-                        break;
-
-                    default:
-                        rfid.SetCurrentLinkProfile(config.RFID_Profile);
-                        break;
-                }
+                rfid.SetCurrentLinkProfile(config.RFID_Profile);
 
                 rfid.SetOperationMode(config.RFID_OperationMode);
                 rfid.SetTagGroup(config.RFID_TagGroup);

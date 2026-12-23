@@ -1,5 +1,6 @@
 using CSLHandheldReader_C_Sharp_MAUIAPP;
 using CSLibrary;
+using CSLibrary.Tools;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -109,6 +110,18 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
 
         public byte RFID_DuplicateEliminationRollingWindow = 0;
 
+        /// <summary>
+        /// Creates an empty configuration with the default settings of an unknown reader
+        /// model.
+        /// </summary>
+        /// <remarks>
+        /// The configuration is stored in public fields, therefore the deserializer of the
+        /// saved settings needs a constructor without parameters.
+        /// </remarks>
+        public CONFIG() : this(MODEL.UNKNOWN)
+        {
+        }
+
         public CONFIG(MODEL model)
         {
             int port = 16;
@@ -127,21 +140,25 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
                 RFID_Antenna_Power[cnt] = 300;
                 RFID_Antenna_Dwell[cnt] = 2000;
             }
-            switch (model)
+            // The antenna that is enabled by default is the default antenna of the reader
+            // model: the hardware configuration table of the library says which antenna
+            // port of the model it is (the CS203X for example uses the port 3, the CS203XL
+            // the port 1).
+            CSL_HARDWARE_TABLE.HardwareConfiguration antennaConfiguration =
+                CSL_HARDWARE_TABLE.GetHardwareConfiguration(model);
+
+            if (antennaConfiguration != null)
             {
-                case MODEL.CS203XL:
-                    RFID_AntennaEnable[1] = true;
-                    break;
+                RFID_AntennaEnable[antennaConfiguration.DefaultAntenna] = true;
+            }
+            else
+            {
+                RFID_AntennaEnable[0] = true;
+            }
 
-                case MODEL.CS108:
-                case MODEL.CS710S:
-                    RFID_AntennaEnable[0] = true;
-                    RFID_Antenna_Dwell[0] = 0;
-                    break;
-
-                default:
-                    RFID_AntennaEnable[0] = true;
-                    break;
+            if (model == MODEL.CS108 || model == MODEL.CS710S)
+            {
+                RFID_Antenna_Dwell[0] = 0;
             }
 
             RFID_OperationMode = CSLibrary.Constants.RadioOperationMode.CONTINUOUS;
@@ -234,8 +251,32 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         }
 
         // Configuration management methods
-        public bool Load(string readerID)
+
+        /// <summary>
+        /// The options of the JSON serializer of the configuration: the settings of the
+        /// reader are stored in public fields, therefore the fields have to be part of the
+        /// JSON, otherwise the settings are lost when they are saved and loaded again.
+        /// </summary>
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
+            IncludeFields = true,
+        };
+
+        /// <summary>
+        /// Loads the settings that were saved for a reader.
+        /// </summary>
+        /// <param name="readerID">The identifier of the reader.</param>
+        /// <param name="model">The model of the reader.</param>
+        /// <returns>
+        /// The saved settings of the reader, or the default settings of the reader model
+        /// when the reader has no saved settings yet.
+        /// </returns>
+        public static CONFIG Load(string readerID, MODEL model)
+        {
+            GlobalVariable._RSSIFILTER_Type = CSLibrary.Constants.RSSIFILTERTYPE.DISABLE;
+            GlobalVariable._PREFILTER_Enable = false;
+            GlobalVariable._POSTFILTER_MASK_Enable = false;
+
             try
             {
                 string appDataPath = FileSystem.Current.AppDataDirectory;
@@ -247,32 +288,32 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
                 if (File.Exists(configFilePath))
                 {
                     var contentJSON = File.ReadAllText(configFilePath);
-                    var setting = JsonSerializer.Deserialize<CONFIG>(contentJSON);
-
-                    GlobalVariable._RSSIFILTER_Type = CSLibrary.Constants.RSSIFILTERTYPE.DISABLE;
-                    GlobalVariable._PREFILTER_Enable = false;
-                    GlobalVariable._POSTFILTER_MASK_Enable = false;
+                    var setting = JsonSerializer.Deserialize<CONFIG>(contentJSON, JsonOptions);
 
                     if (setting != null)
                     {
-                        GlobalVariable._config = setting;
-                        return true;
+                        setting.readerID = readerID;
+
+                        // A configuration that was saved without the model of the reader
+                        // does not know the default antenna of the reader: the default
+                        // settings of the model of the reader are used for it.
+                        if (setting.readerModel == MODEL.UNKNOWN)
+                        {
+                            setting = new CONFIG(model) { readerID = readerID, readerModel = model };
+                        }
+
+                        return setting;
                     }
-                    else
-                    {
-                        GlobalVariable._config = new CONFIG(MODEL.UNKNOWN);
-                    }
-                }
-                else
-                {
-                    GlobalVariable._config = new CONFIG(MODEL.UNKNOWN);
                 }
             }
             catch (Exception)
             {
-                GlobalVariable._config = new CONFIG(MODEL.UNKNOWN);
             }
-            return false;
+
+            // The reader has no saved settings: the default settings of the model of the
+            // reader are used, so that the default antenna of the model is the antenna
+            // that is enabled.
+            return new CONFIG(model) { readerID = readerID, readerModel = model };
         }
 
         public void Save()
@@ -286,7 +327,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
                 Directory.CreateDirectory(configFolderPath);
 
                 // Serialize the current instance and write synchronously to avoid async/await mismatch
-                string contentJSON = JsonSerializer.Serialize(this);
+                string contentJSON = JsonSerializer.Serialize(this, JsonOptions);
                 File.WriteAllText(configFilePath, contentJSON);
             }
             catch (Exception)

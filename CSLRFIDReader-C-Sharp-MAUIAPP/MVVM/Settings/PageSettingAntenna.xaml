@@ -9,77 +9,37 @@
     <ScrollView>
         <StackLayout Padding="10, 10, 10, 0">
 
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="{Binding Antenna1Text}" VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Switch IsToggled="{Binding Antenna1Enabled}" />
-            </StackLayout>
+            <!--
+                One entry per antenna port of the connected reader: the number of the
+                entries and the antenna ports they show follow the model of the reader.
+            -->
+            <CollectionView ItemsSource="{Binding Antennas}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="local:AntennaSetting">
+                        <StackLayout>
+                            <StackLayout Orientation="Horizontal">
+                                <Label Text="{Binding Title}" VerticalOptions="Start" MinimumWidthRequest="150" />
+                                <Switch IsToggled="{Binding Enabled}" />
+                            </StackLayout>
 
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="Power"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna1Power}" MinimumWidthRequest="300" />
-            </StackLayout>
+                            <StackLayout Orientation="Horizontal">
+                                <Label Text="Power" VerticalOptions="Start" MinimumWidthRequest="150" />
+                                <Entry Text="{Binding Power}" HorizontalOptions="FillAndExpand" />
+                            </StackLayout>
 
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="Dwell"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna1Dwell}" MinimumWidthRequest="300" />
-            </StackLayout>
+                            <StackLayout Orientation="Horizontal">
+                                <Label Text="Dwell" VerticalOptions="Start" MinimumWidthRequest="150" />
+                                <Entry Text="{Binding Dwell}" HorizontalOptions="FillAndExpand" />
+                            </StackLayout>
 
-            <BoxView HorizontalOptions="FillAndExpand" HeightRequest="5" Color="Black"/>
-
-            <StackLayout Orientation="Horizontal" IsVisible="{Binding IsAntenna2Visible}">
-                <Label Text="{Binding Antenna2Text}" VerticalOptions="Start"  MinimumWidthRequest="150" />
-                <Switch IsToggled="{Binding Antenna2Enabled}" />
-            </StackLayout>
-
-            <StackLayout Orientation="Horizontal" IsVisible="{Binding IsAntenna2Visible}">
-                <Label Text="Power"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna2Power}" />
-            </StackLayout>
-
-            <StackLayout Orientation="Horizontal" IsVisible="{Binding IsAntenna2Visible}">
-                <Label Text="Dwell"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna2Dwell}" />
-            </StackLayout>
-
-            <BoxView HorizontalOptions="FillAndExpand" HeightRequest="5" Color="Black"/>
-
-            <StackLayout IsVisible="{Binding IsAntenna34Visible}">
-
-                <StackLayout Orientation="Horizontal">
-                <Label Text="Antenna 3"  VerticalOptions="Start" />
-                <Switch IsToggled="{Binding Antenna3Enabled}" />
-            </StackLayout>
-
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="Power"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna3Power}" />
-            </StackLayout>
-
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="Dwell"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna3Dwell}" />
-            </StackLayout>
-
-            <BoxView HorizontalOptions="FillAndExpand" HeightRequest="5" Color="Black"/>
-
-            <StackLayout Orientation="Horizontal">
-                <Label Text="Antenna 4"  VerticalOptions="Start" />
-                <Switch IsToggled="{Binding Antenna4Enabled}" />
-            </StackLayout>
-
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="Power"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna4Power}" />
-            </StackLayout>
-
-            <StackLayout Orientation="Horizontal" >
-                <Label Text="Dwell"  VerticalOptions="Start" MinimumWidthRequest="150" />
-                <Entry Text="{Binding Antenna4Dwell}" />
-            </StackLayout>
-
-            <BoxView HorizontalOptions="FillAndExpand" HeightRequest="5" Color="Black"/>
-
-            </StackLayout>
+                            <BoxView HorizontalOptions="FillAndExpand" HeightRequest="5" Color="Black" />
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
 
             <Button Text="SAVE" FontSize="Large" HorizontalOptions="FillAndExpand" BackgroundColor="#C3C3C3" Command="{Binding SaveCommand}" TextColor="Black" />
 

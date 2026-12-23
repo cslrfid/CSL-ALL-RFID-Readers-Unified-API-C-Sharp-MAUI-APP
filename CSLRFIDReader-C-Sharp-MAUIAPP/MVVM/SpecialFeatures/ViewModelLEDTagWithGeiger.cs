@@ -218,19 +218,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 rfid.SetCurrentSingulationAlgorithm(CSLibrary.Constants.SingulationAlgorithm.FIXEDQ);
                 rfid.SetRSSIFilter(CSLibrary.Constants.RSSIFILTERTYPE.DISABLE);
 
-                switch (rfid.GetModel())
-                {
-                    case CSLibrary.RFIDDEVICE.MODEL.CS710S:
-                        if (rfid.GetCountry() == 1)
-                            rfid.SetCurrentLinkProfile(241);
-                        else
-                            rfid.SetCurrentLinkProfile(244);
-                        break;
-
-                    default:
-                        rfid.SetCurrentLinkProfile(config.RFID_Profile);
-                        break;
-                }
+                rfid.SetCurrentLinkProfile(config.RFID_Profile);
 
                 rfid.SetOperationMode(CSLibrary.Constants.RadioOperationMode.CONTINUOUS);
                 rfid.SetTagGroup(CSLibrary.Constants.Selected.ASSERTED, CSLibrary.Constants.Session.S0, CSLibrary.Constants.SessionTarget.A);

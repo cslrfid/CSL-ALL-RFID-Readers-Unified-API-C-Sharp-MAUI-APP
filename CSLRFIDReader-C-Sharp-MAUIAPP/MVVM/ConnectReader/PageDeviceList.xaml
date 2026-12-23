@@ -42,7 +42,7 @@
                         <StackLayout Orientation="Vertical" VerticalOptions="Center">
                             <Label Text="{Binding Name}" FontSize="18" TextColor="Gray" />
                             <Label Text="{Binding IdString}" TextColor="Gray" FontSize="12"/>
-                            <Label Text="{Binding Model}" TextColor="Gray" FontSize="12"/>
+                            <Label Text="{Binding ReaderType}" TextColor="Gray" FontSize="12"/>
                         </StackLayout>
 
                         <Label Grid.Column="1"

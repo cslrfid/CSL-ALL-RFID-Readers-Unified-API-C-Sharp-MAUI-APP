@@ -319,15 +319,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                     (GlobalVariable._rfMicro_Target != 1) ? CSLibrary.Constants.SessionTarget.A : CSLibrary.Constants.SessionTarget.B);
                 rfid.SetCurrentSingulationAlgorithm(config.RFID_Algorithm);
 
-                if (rfid.GetModelName() == "CS710S")
-                {
-                    if (rfid.GetModelCountry().Equals("CS710S-1"))
-                        rfid.SetCurrentLinkProfile(241);
-                    else
-                        rfid.SetCurrentLinkProfile(244);
-                }
-                else
-                    rfid.SetCurrentLinkProfile(config.RFID_Profile);
+                rfid.SetCurrentLinkProfile(config.RFID_Profile);
 
                 // Select RFMicro S3 filter
                 {
@@ -396,9 +388,13 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             }
             else
             {
-                for (int cnt = (int)GlobalVariable._reader.rfid.GetAntennaPort() - 1; cnt >= 0; cnt--)
+                // The power level is applied to the antenna ports of the reader, which
+                // follow the model of the reader.
+                var ports = ReaderAntenna.GetPorts();
+
+                for (int cnt = ports.Count - 1; cnt >= 0; cnt--)
                 {
-                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[cnt], cnt);
+                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[ports[cnt].Port], ports[cnt].Port);
                 }
             }
         }

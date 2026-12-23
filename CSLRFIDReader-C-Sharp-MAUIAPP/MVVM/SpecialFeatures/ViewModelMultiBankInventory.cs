@@ -287,9 +287,11 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             }
             else
             {
-                for (int cnt = 0; cnt < GlobalVariable._reader.rfid.GetAntennaPort(); cnt++)
+                // The power level is applied to the antenna ports of the reader, which
+                // follow the model of the reader.
+                foreach (ReaderAntennaPort port in ReaderAntenna.GetPorts())
                 {
-                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[cnt], cnt);
+                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[port.Port], port.Port);
                 }
             }
         }

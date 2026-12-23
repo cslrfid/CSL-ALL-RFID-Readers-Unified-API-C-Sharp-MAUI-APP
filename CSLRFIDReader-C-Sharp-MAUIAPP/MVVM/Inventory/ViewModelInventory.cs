@@ -77,6 +77,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         public void OnDisappearing()
         {
             GlobalVariable._reader.rfid.StopOperation();
+            ResetInventoryState();
             SetEvent(false);
         }
 
@@ -95,8 +96,8 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             {
                 // RFID event handler
                 GlobalVariable._reader.rfid.OnAsyncCallback += new EventHandler<CSLibrary.Events.OnAsyncCallbackEventArgs>(TagInventoryEvent);
-                //obalVariable._reader.rfid.OnStateChanged += new EventHandler<CSLibrary.Events.OnStateChangedEventArgs>(StateChangedEvent);
-                //GlobalVariable._reader.rfid.OnInventoryTagRateCallback += new EventHandler<CSLibrary.Events.OnInventoryTagRateCallbackEventArgs>(InventoryTagRateCallback);
+                GlobalVariable._reader.rfid.OnStateChanged += new EventHandler<CSLibrary.Events.OnStateChangedEventArgs>(StateChangedEvent);
+                //obalVariable._reader.rfid.OnInventoryTagRateCallback += new EventHandler<CSLibrary.Events.OnInventoryTagRateCallbackEventArgs>(InventoryTagRateCallback);
 
                 // Barcode event handler
                 //GlobalVariable._reader.barcode.OnCapturedNotify += new EventHandler<CSLibrary.Barcode.BarcodeEventArgs>(Linkage_CaptureCompleted);
@@ -109,34 +110,50 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
         void InventorySetting()
         {
+            var config = GlobalVariable._config;
+
             GlobalVariable._reader.rfid.CancelAllSelectCriteria();
             GlobalVariable._reader.rfid.Options.TagRanging.flags = CSLibrary.Constants.SelectFlags.ZERO;
 
-            GlobalVariable._reader.rfid.SetInventoryDuration(0);
-            GlobalVariable._reader.rfid.SetTagDelayTime(0); // for CS108 only
-            GlobalVariable._reader.rfid.SetIntraPacketDelayTime(0); // for CS710S only
-            GlobalVariable._reader.rfid.SetDuplicateEliminationRollingWindow(0); // for CS710S only
-            GlobalVariable._reader.rfid.SetCurrentLinkProfile(244);
-            GlobalVariable._reader.rfid.SetTagGroup( CSLibrary.Constants.Selected.ALL, CSLibrary.Constants.Session.S0, CSLibrary.Constants.SessionTarget.A);
-            //            GlobalVariable._reader.rfid.SetHoppingChannels();
+            // The dwell time comes from the configuration of the reader and is written to the
+            // antenna ports of the reader: a dwell time of zero with an inventory round count
+            // of zero is illegal, the reader refuses the inventory with the MAC error 0x0013
+            // (the CS203X has its antennas on the ports 2 and 3, so the antenna port 0 of the
+            // reader is not an antenna of the reader).
+            ReaderAntenna.ApplyDwellTimes(config);
 
-            DynamicQParms dynParm = new DynamicQParms();
-
-            dynParm.toggleTarget =  1U;
-            GlobalVariable._reader.rfid.SetDynamicQParms(dynParm);
-
-            /*
-            if (GlobalVariable._config.RFID_Algorithm == CSLibrary.Constants.SingulationAlgorithm.DYNAMICQ)
+            if (config != null)
             {
-                GlobalVariable._config.RFID_DynamicQParms.toggleTarget = GlobalVariable._config.RFID_ToggleTarget ? 1U : 0;
-                GlobalVariable._reader.rfid.SetDynamicQParms(GlobalVariable._config.RFID_DynamicQParms);
+                GlobalVariable._reader.rfid.SetTagDelayTime((uint)config.RFID_CompactInventoryDelayTime); // for CS108 only
+                GlobalVariable._reader.rfid.SetIntraPacketDelayTime((uint)config.RFID_IntraPacketDelayTime); // for CS710S only
+                GlobalVariable._reader.rfid.SetDuplicateEliminationRollingWindow(config.RFID_DuplicateEliminationRollingWindow); // for CS710S only
+                // Link profile / RF mode: Rx000 readers use 0-5 (default 1); Ex10 profiles (e.g. 244) are not valid for Rx000.
+                GlobalVariable._reader.rfid.SetCurrentLinkProfile(config.RFID_Profile);
+                GlobalVariable._reader.rfid.SetTagGroup(config.RFID_TagGroup);
+
+                if (config.RFID_Algorithm == CSLibrary.Constants.SingulationAlgorithm.DYNAMICQ)
+                {
+                    config.RFID_DynamicQParms.toggleTarget = config.RFID_ToggleTarget ? 1U : 0;
+                    GlobalVariable._reader.rfid.SetDynamicQParms(config.RFID_DynamicQParms);
+                }
+                else
+                {
+                    config.RFID_FixedQParms.toggleTarget = config.RFID_ToggleTarget ? 1U : 0;
+                    GlobalVariable._reader.rfid.SetFixedQParms(config.RFID_FixedQParms);
+                }
             }
             else
             {
-                GlobalVariable._config.RFID_FixedQParms.toggleTarget = GlobalVariable._config.RFID_ToggleTarget ? 1U : 0;
-                GlobalVariable._reader.rfid.SetFixedQParms(GlobalVariable._config.RFID_FixedQParms);
+                GlobalVariable._reader.rfid.SetTagDelayTime(0); // for CS108 only
+                GlobalVariable._reader.rfid.SetIntraPacketDelayTime(0); // for CS710S only
+                GlobalVariable._reader.rfid.SetDuplicateEliminationRollingWindow(0); // for CS710S only
+                GlobalVariable._reader.rfid.SetCurrentLinkProfile(1);
+                GlobalVariable._reader.rfid.SetTagGroup(CSLibrary.Constants.Selected.ALL, CSLibrary.Constants.Session.S0, CSLibrary.Constants.SessionTarget.A);
+
+                DynamicQParms dynParm = new DynamicQParms();
+                dynParm.toggleTarget = 1U;
+                GlobalVariable._reader.rfid.SetDynamicQParms(dynParm);
             }
-            */
 
             // Select Criteria filter (the RFID Filter page stores these values, they must be
             // applied before the inventory starts, the same way the legacy application did)
@@ -174,7 +191,12 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             // Set Power setting and clone antenna 0 setting to other antennas
             // the command MUST in last inventory setting if use power sequencing
             //SetConfigPower();
-            GlobalVariable._reader.rfid.SetPowerLevel(300);
+
+            // The power level comes from the configuration of the reader and is written to
+            // the antenna ports of the reader: the power level of the antenna port that the
+            // reader has selected last is not the power level of an antenna of the reader
+            // (the CS203X has its antennas on the ports 2 and 3).
+            ReaderAntenna.ApplyPowerLevels(GlobalVariable._config);
         }
 
         void SetConfigPower()
@@ -221,7 +243,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
             _Vibrating = false;
             _noNewTag = 0;
-            if (GlobalVariable._config.RFID_Vibration)
+            if (GlobalVariable._config?.RFID_Vibration == true)
                 GlobalVariable._reader.barcode.VibratorOn(CSLibrary.BarcodeReader.VIBRATORMODE.INVENTORYON, GlobalVariable._config.RFID_VibrationTime);
 
             GlobalVariable._reader.rfid.StartOperation(CSLibrary.Constants.Operation.TAG_RANGING);
@@ -231,33 +253,43 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             OnPropertyChanged(nameof(startInventoryButtonText));
         }
 
-        async void InventoryStopped()
+        /// <summary>
+        /// The reader stopped the inventory on its own: the inventory duration elapsed or the
+        /// reader reported an error. The button goes back to "Start Inventory".
+        /// </summary>
+        void InventoryStopped()
         {
-            //if (!_InventoryScanning)
-            //    return;
+            if (!_InventoryScanning)
+                return;
 
-            //if (BleMvxApplication._config.RFID_Vibration)
-            //    BleMvxApplication._reader.barcode.VibratorOff();
-            //_waitingRFIDIdle = true;
-            //_InventoryScanning = false;
-            //_tagCount = false;
-            //_startInventoryButtonText = "Start Inventory";
-            //RaisePropertyChanged(() => startInventoryButtonText);
+            if (GlobalVariable._config?.RFID_Vibration == true)
+                GlobalVariable._reader.barcode.VibratorOff();
+
+            ResetInventoryState();
         }
 
-        async void StopInventory()
+        void StopInventory()
         {
             if (!_InventoryScanning)
                 return;
 
             GlobalVariable._reader.rfid.StopOperation();
-            //if (BleMvxApplication._config.RFID_Vibration)
-            //    BleMvxApplication._reader.barcode.VibratorOff();
-            //_waitingRFIDIdle = true;
-            //_InventoryScanning = false;
-            //_tagCount = false;
-            //_startInventoryButtonText = "Start Inventory";
-            //RaisePropertyChanged(() => startInventoryButtonText);
+
+            if (GlobalVariable._config?.RFID_Vibration == true)
+                GlobalVariable._reader.barcode.VibratorOff();
+
+            ResetInventoryState();
+        }
+
+        /// <summary>
+        /// Puts the inventory back into the "not scanning" state: the button shows "Start
+        /// Inventory" again and a new inventory can be started.
+        /// </summary>
+        private void ResetInventoryState()
+        {
+            _InventoryScanning = false;
+            _startInventoryButtonText = "Start Inventory";
+            OnPropertyChanged(nameof(startInventoryButtonText));
         }
 
         void StartInventoryClick()
@@ -429,6 +461,64 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             }
         }
 
+        /// <summary>
+        /// Called when the reader reports a new state. The reader goes to the idle state when
+        /// an operation ends, so the inventory is stopped then: either because the user asked
+        /// for it or because the reader ended it on its own.
+        /// </summary>
+        void StateChangedEvent(object sender, CSLibrary.Events.OnStateChangedEventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                switch (e.state)
+                {
+                    case CSLibrary.Constants.RFState.IDLE:
+                        CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.SetBatteryMode(CSLHandheldReader_C_Sharp_MAUIAPP.Converters.ClassBattery.BATTERYMODE.IDLE);
+
+                        _cancelVoltageValue = true;
+
+                        // The inventory was running when the reader went idle: the reader ended
+                        // it on its own and the reason is reported in the MAC error code.
+                        var stoppedByReader = _InventoryScanning;
+
+                        InventoryStopped();
+
+                        if (!stoppedByReader)
+                            break;
+
+                        if (GlobalVariable._reader.rfid.GetModelName() == "CS710S")
+                        {
+                            switch (GlobalVariable._reader.rfid.LastMacErrorCode)
+                            {
+                                case 0x00:  // normal end
+                                    break;
+
+                                default:
+                                    _ = _dialogService.ShowAlertAsync("Last error : 0x" + GlobalVariable._reader.rfid.LastMacErrorCode.ToString("X4"), "Mac error", "OK");
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            switch (GlobalVariable._reader.rfid.LastMacErrorCode)
+                            {
+                                case 0x00:  // normal end
+                                    break;
+
+                                case 0x0309:
+                                    _ = _dialogService.ShowAlertAsync("Too near to metal, please move CS108 away from metal and start inventory again.", "Mac error", "OK");
+                                    break;
+
+                                default:
+                                    _ = _dialogService.ShowAlertAsync("Mac error : 0x" + GlobalVariable._reader.rfid.LastMacErrorCode.ToString("X4"), "Mac error", "OK");
+                                    break;
+                            }
+                        }
+                        break;
+                }
+            });
+        }
+
         void TagInventoryEvent(object sender, CSLibrary.Events.OnAsyncCallbackEventArgs e)
         {
             if (e.type != CSLibrary.Constants.CallbackType.TAG_RANGING)
@@ -442,7 +532,7 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
                 if (_tagCount4BeepSound == 1)
                 {
-                    if (GlobalVariable._config.RFID_InventoryAlertSound)
+                    if (GlobalVariable._config?.RFID_InventoryAlertSound == true)
                     {
                         MainThread.BeginInvokeOnMainThread(async () =>
                         {

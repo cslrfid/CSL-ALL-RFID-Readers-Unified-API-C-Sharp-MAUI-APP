@@ -66,11 +66,20 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.Views
             }
         }
 
+        /// <summary>
+        /// The number of antenna ports of the connected reader: a reader with one antenna
+        /// port has no antenna settings, a reader with more than one antenna port has no
+        /// power sequencing settings.
+        /// </summary>
+        /// <remarks>
+        /// The antenna ports of the reader are the ports of the model of the reader, so the
+        /// number of them is the number of the ports that the antenna settings page shows.
+        /// </remarks>
         private static int GetAntennaPortCount()
         {
             try
             {
-                return GlobalVariable._reader.rfid.GetAntennaPort();
+                return ReaderAntenna.GetPorts().Count;
             }
             catch (Exception)
             {

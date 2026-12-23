@@ -217,84 +217,20 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         {
             if (e.state == CSLibrary.Constants.RFState.INITIALIZATION_COMPLETE)
             {
-                //bool LoadSuccess = GlobalVariable._config.Load(GlobalVariable._deviceinfo.Id.ToString(), GlobalVariable._reader.rfid.GetModel());
-                //bool LoadSuccess = GlobalVariable._config.Load(GlobalVariable._deviceinfo.Id.ToString());
-
-                GlobalVariable._config = new CONFIG(GlobalVariable._reader.rfid.GetModel());
-                GlobalVariable._config.readerID = GlobalVariable._readerID;
-                GlobalVariable._config.Load(GlobalVariable._readerID);
-
-                {
-                    if (GlobalVariable._reader.rfid.GetModel() == MODEL.CS710S)
-                    {
-                        if (new Version(GlobalVariable._reader.rfid.GetFirmwareVersionString()) < new Version("2.1.2"))
-                        {
-                            if (GlobalVariable._config.RFID_Profile == 343)
-                                GlobalVariable._config.RFID_Profile = 244;
-                        }
-
-                        if (new Version(GlobalVariable._reader.rfid.GetFirmwareVersionString()) >= new Version("2.1.2"))
-                        {
-                            if (GlobalVariable._reader.rfid.GetModelCountry().Equals("CS710S-1"))
-                            {
-                                if (GlobalVariable._config.RFID_Profile == 343)
-                                    GlobalVariable._config.RFID_Profile = 342;
-                                else if (GlobalVariable._config.RFID_Profile == 244)
-                                    GlobalVariable._config.RFID_Profile = 241;
-                            }
-                        }
-                    }
-                }
+                // The configuration of the reader is created, the settings that were saved
+                // for the reader are loaded and they are applied to the reader (region,
+                // antenna ports, power settings).
+                ReaderConfiguration.Initialize();
 
                 // System Setting
                 //                Xamarin.Essentials.DeviceDisplay.KeepScreenOn = GlobalVariable._config._keepScreenOn;
                 GlobalVariable._batteryLow = false;
+
                 // This handler is called from the reader callback thread, so the bound
                 // property has to be refreshed on the UI thread: WinUI 3 rejects a
                 // binding update from another thread with 0x8001010E, and the exception
-                // is swallowed by the packet processor, which would abort the rest of
-                // the initialization (antenna, power, battery polling, power boost).
+                // is swallowed by the packet processor.
                 MainThread.BeginInvokeOnMainThread(() => OnPropertyChanged(nameof(labelVoltageTextColor)));
-
-                // Set Country and Region information
-                if (GlobalVariable._config.RFID_Region == "" || GlobalVariable._config.readerModel != GlobalVariable._reader.rfid.GetModel())
-                {
-                    GlobalVariable._config.readerModel = GlobalVariable._reader.rfid.GetModel();
-                    GlobalVariable._config.RFID_Region = GlobalVariable._reader.rfid.GetCurrentCountry();
-
-                    if (GlobalVariable._reader.rfid.IsFixedChannel())
-                    {
-                        GlobalVariable._config.RFID_FrequenceSwitch = 1;
-                        GlobalVariable._config.RFID_FixedChannel = GlobalVariable._reader.rfid.GetCurrentFrequencyChannel();
-                    }
-                    else
-                    {
-                        GlobalVariable._config.RFID_FrequenceSwitch = 0; // Hopping
-                    }
-                }
-
-                int portNum = GlobalVariable._reader.rfid.GetAntennaPort();
-                for (uint cnt = 0; cnt < portNum; cnt++)
-                {
-                    GlobalVariable._reader.rfid.SetAntennaPortState(cnt, GlobalVariable._config.RFID_AntennaEnable[cnt] ? CSLibrary.Constants.AntennaPortState.ENABLED : CSLibrary.Constants.AntennaPortState.DISABLED);
-                    GlobalVariable._reader.rfid.SetPowerLevel(GlobalVariable._config.RFID_Antenna_Power[cnt], (int)cnt);
-                    GlobalVariable._reader.rfid.SetInventoryDuration(GlobalVariable._config.RFID_Antenna_Dwell[cnt], cnt);
-                }
-
-                if ((GlobalVariable._reader.bluetoothIC.GetFirmwareVersion() & 0x0F0000) != 0x030000) // ignore CS463
-                    /*
-                if (GlobalVariable._reader.rfid.GetFirmwareVersion() < 0x0002061D || GlobalVariable._reader.siliconlabIC.GetFirmwareVersion() < 0x00010010 || GlobalVariable._reader.bluetoothIC.GetFirmwareVersion() < 0x00010011)
-                {
-                    _userDialogs.AlertAsync("Firmware too old" + Environment.NewLine +
-                                            "Please upgrade firmware to at least :" + Environment.NewLine +
-                                            "RFID Processor firmware: V2.6.44" + Environment.NewLine +
-                                            "SiliconLab Firmware: V1.0.16" + Environment.NewLine +
-                                            "Bluetooth Firmware: V1.0.17");
-                }
-                    */
-                    ClassBattery.SetBatteryMode(ClassBattery.BATTERYMODE.IDLE);
-                GlobalVariable._reader.battery.SetPollingTime(GlobalVariable._config.RFID_BatteryPollingTime);
-                GlobalVariable._reader.rfid.SetPowerBoost(GlobalVariable._config.RFID_PowerBoost);
             }
         }
 
