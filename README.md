@@ -1,4 +1,4 @@
-# CSL ALL RFID Reader — C# .NET MAUI App
+# CSL ALL RFID Readers — C# .NET MAUI App
 
 
 ![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android%20%7C%20Windows-blue)
