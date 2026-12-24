@@ -6,7 +6,7 @@
              Title="RFID Inventory">
 
     <StackLayout Margin="20">
-        <ListView ItemsSource="{Binding TagsInfo}">
+        <ListView ItemsSource="{Binding TagsInfo}" ItemSelected="OnItemSelected">
 
             <ListView.Header>
                 <StackLayout Padding="10,5,0,5" BackgroundColor="#cccccc">
@@ -46,6 +46,8 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
+
+        <Label Text="{Binding SelectedTagText}" FontSize="Small" TextColor="Blue" LineBreakMode="TailTruncation" />
 
         <VerticalStackLayout Spacing="10">
 

@@ -29,6 +29,13 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         public string RSSIHeaderText { get; private set; }
         public ObservableCollection<TagInfo> TagsInfo { get; private set; }
 
+        /// <summary>
+        /// The tag that the user selected in the list of the scanned tags. The tag is kept
+        /// in the global variables, the Read/Write, the Geiger Search and the Security/Kill
+        /// pages read them when they appear.
+        /// </summary>
+        public string SelectedTagText { get; private set; } = "";
+
         private System.Collections.Generic.SortedDictionary<string, (int index, string URI)> TagInfoListSpeedup = new SortedDictionary<string, (int, string)>();
         private System.Collections.Generic.SortedDictionary<string, int> TagInfoListSpeedup1 = new SortedDictionary<string, int>();
 
@@ -72,6 +79,9 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
         {
             SetEvent(true);
             InventorySetting();
+
+            // The tag that was selected before the page was left is still the selected one.
+            UpdateSelectedTagText(GlobalVariable._SELECT_EPC);
         }
 
         public void OnDisappearing()
@@ -319,6 +329,38 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                     TagInfoListSpeedup1.Clear();
                 }
             });
+        }
+
+        /// <summary>
+        /// Selects the tag that the user tapped in the list of the scanned tags: the tag is
+        /// kept in the global variables, the Read/Write, the Geiger Search and the
+        /// Security/Kill pages read them when they appear.
+        /// </summary>
+        /// <param name="item">The tag of the list, null when the selection was cleared.</param>
+        public async Task OnTagSelectedAsync(TagInfo? item)
+        {
+            if (item == null)
+                return;
+
+            // The EPC is kept in the form that the reader reported, the same value that the
+            // legacy application stored in its global variables.
+            var epc = string.IsNullOrEmpty(item.EPC_Display) ? item.EPC : item.EPC_Display;
+
+            // The user confirms the selection: when the confirmation is cancelled the
+            // previous selection stays in effect.
+            if (!await SelectedTagService.SelectAsync(_dialogService, epc, item.PC))
+                return;
+
+            UpdateSelectedTagText(epc);
+        }
+
+        /// <summary>
+        /// Shows the selected tag at the bottom of the list of the scanned tags.
+        /// </summary>
+        private void UpdateSelectedTagText(string? epc)
+        {
+            SelectedTagText = string.IsNullOrEmpty(epc) ? "" : "Selected: " + epc;
+            OnPropertyChanged(nameof(SelectedTagText));
         }
 
         /// <summary>

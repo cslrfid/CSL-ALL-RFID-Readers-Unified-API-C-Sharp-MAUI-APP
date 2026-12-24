@@ -1,4 +1,5 @@
 ﻿using CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels;
+using CSLHandheldReader_C_Sharp_MAUIAPP.Models;
 using CSLHandheldReader_C_Sharp_MAUIAPP.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,18 +31,22 @@ public partial class PageInventory : ContentPage
 		_viewModel.OnDisappearing();
 	}
 
+    /// <summary>
+    /// Selects the tag that the user tapped in the list of the scanned tags: the tag is
+    /// kept in the global variables, the Read/Write, the Geiger Search and the
+    /// Security/Kill pages read them when they appear.
+    /// </summary>
     public async void OnItemSelected(object sender, SelectedItemChangedEventArgs e)
-	{
-/*            var answer = await DisplayAlert("Select Tag", "Selected Tag for Read/Write and Geiger search", "OK", "Cancel");
+    {
+        // The event is raised again when the selection of the list is cleared.
+        if (e.SelectedItem is not TagInfo item)
+            return;
 
-        if (answer)
-        {
-			//BLE.Client.ViewModels.ViewModelInventorynScan.TagInfo Items = (BLE.Client.ViewModels.ViewModelInventorynScan.TagInfo)e.SelectedItem;
-			//BLE.Client.ViewModels.TagInfoViewModel Items = (BLE.Client.ViewModels.TagInfoViewModel)e.SelectedItem;
+        await _viewModel.OnTagSelectedAsync(item);
 
-			//GlobalVariable._SELECT_EPC = Items.EPC_ORG;
-            //GlobalVariable._SELECT_PC = Items.PC;
-        }
-*/
+        // The row is not kept selected: the same row can be selected again and the tag
+        // that is in effect is shown below the list.
+        if (sender is ListView listView)
+            listView.SelectedItem = null;
     }
 }
