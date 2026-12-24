@@ -267,6 +267,14 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
 
             var fileName = "BarcodeData-" + DateTime.Now.ToString("yyyyMMddHHmmss") + "." + InventoryDataService.GetFileExtension(format);
 
+            // Android 9 and older need the storage permission to write the file into the public
+            // documents folder of the device.
+            if (!await PermissionService.RequestStoragePermissionAsync())
+            {
+                await _dialogService.ShowAlertAsync("The storage permission is required to save the file.", "Save", "OK");
+                return;
+            }
+
             var path = await InventoryDataService.WriteFileAsync(fileName, text);
 
             if (path == null)

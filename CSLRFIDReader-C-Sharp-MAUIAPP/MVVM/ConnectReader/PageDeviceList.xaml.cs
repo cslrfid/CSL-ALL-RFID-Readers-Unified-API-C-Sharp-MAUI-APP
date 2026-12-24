@@ -46,20 +46,34 @@ public partial class PageDeviceList : ContentPage
         try
         {
             // For Android, we need location permission for Bluetooth scanning
-            if (DeviceInfo.Platform == DevicePlatform.Android)
+            if (DeviceInfo.Platform != DevicePlatform.Android)
+                return;
+
+            // The Bluetooth permissions of Android 12 and later are runtime permissions
+            // ("Nearby devices"). Without them the scan of the readers fails with a
+            // SecurityException, and the reader search then finds nothing at all.
+            if (!await PermissionService.IsBluetoothPermissionGrantedAsync())
             {
-                var locationStatus = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-                if (locationStatus != PermissionStatus.Granted)
+                if (!await PermissionService.RequestBluetoothPermissionAsync())
                 {
-                    locationStatus = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-                    if (locationStatus != PermissionStatus.Granted)
-                    {
-                        await DisplayAlert("Permission Required", 
-                            "Location permission is required for Bluetooth scanning on Android. Please grant permission in app settings.", 
-                            "OK");
-                        return;
-                    }
+                    await DisplayAlertAsync("Permission Required",
+                        "The Bluetooth permission is required to search for the reader. Please grant the \"Nearby devices\" permission in the app settings.",
+                        "OK");
+                    return;
                 }
+            }
+
+            if (await PermissionService.IsLocationPermissionGrantedAsync())
+                return;
+
+            if (!await PermissionService.RequestLocationPermissionAsync())
+            {
+                await DisplayAlertAsync("Permission Required", 
+                    PermissionService.ScanNeedsLocationPermission
+                        ? "The precise location permission is required for Bluetooth scanning on Android. Please grant the \"Precise location\" permission in the app settings."
+                        : "Location permission is required for Bluetooth scanning on Android. Please grant permission in app settings.", 
+                    "OK");
+                return;
             }
         }
         catch (Exception ex)

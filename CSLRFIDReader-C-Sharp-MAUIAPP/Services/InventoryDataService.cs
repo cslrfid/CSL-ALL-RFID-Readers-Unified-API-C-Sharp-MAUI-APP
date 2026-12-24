@@ -206,13 +206,79 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         /// when the file could not be written.
         ///
         /// Notes:
-        /// - .NET MAUI has no save file dialog, therefore the file is written to the first
-        ///   writable location of the platform: the public download folder on Android, the
-        ///   documents folder on the other platforms and the private application data folder
-        ///   as the last resort. The caller shows the returned path to the user.
+        /// - On Android the file belongs into the documents folder of the device. Android 9 and
+        ///   older write it directly into the public documents folder, there the storage
+        ///   permission of the manifest is needed (see Services\PermissionService.cs). From
+        ///   Android 10 on the scoped storage of Android protects the public folders of the
+        ///   device, so the file dialog of Android asks the user where the file belongs
+        ///   (Platforms\Android\DocumentSaveHelper.cs).
+        /// - On the other platforms the file is written into the documents folder of the user.
+        ///   The caller shows the returned path to the user.
         /// </summary>
         public static async Task<string?> WriteFileAsync(string fileName, string content)
         {
+#if ANDROID
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
+            {
+                // Android 10 and newer: the user says where the file belongs.
+                try
+                {
+                    var uri = await DocumentSaveHelper.PickSaveLocationAsync(fileName, GetMimeType(fileName));
+
+                    if (uri == null)
+                    {
+                        // The user cancelled the dialog: nothing is written.
+                        return null;
+                    }
+
+                    var resolver = Android.App.Application.Context?.ContentResolver;
+
+                    if (resolver == null)
+                        return null;
+
+                    using (var stream = resolver.OpenOutputStream(uri))
+                    {
+                        if (stream == null)
+                            return null;
+
+                        using (var writer = new StreamWriter(stream))
+                        {
+                            await writer.WriteAsync(content);
+                        }
+                    }
+
+                    return uri.ToString();
+                }
+                catch (Exception)
+                {
+                    // The file dialog is not available, fall through to the next location.
+                }
+            }
+            else
+            {
+                // Android 9 and older: the public documents folder of the device. The storage
+                // permission of the manifest is needed for that.
+                try
+                {
+                    var documents = Android.OS.Environment.GetExternalStoragePublicDirectory(Android.OS.Environment.DirectoryDocuments);
+
+                    if (documents != null && !string.IsNullOrEmpty(documents.Path))
+                    {
+                        Directory.CreateDirectory(documents.Path);
+
+                        var path = Path.Combine(documents.Path, fileName);
+                        await File.WriteAllTextAsync(path, content);
+
+                        return path;
+                    }
+                }
+                catch (Exception)
+                {
+                    // The public documents folder is not available, fall through to the next location.
+                }
+            }
+#endif
+
             foreach (var directory in GetCandidateDirectories())
             {
                 try
@@ -234,7 +300,24 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
         }
 
         /// <summary>
-        /// The locations the export file can be written to, in the order they are tried.
+        /// The type of an export file, for the file dialog of Android.
+        /// </summary>
+        private static string GetMimeType(string fileName)
+        {
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+            return extension switch
+            {
+                ".csv" => "text/csv",
+                ".json" => "application/json",
+                ".txt" => "text/plain",
+                _ => "application/octet-stream"
+            };
+        }
+
+        /// <summary>
+        /// The locations the export file can be written to, in the order they are tried. They
+        /// are only used when the file could not be written to the place the user has chosen.
         /// </summary>
         private static IEnumerable<string> GetCandidateDirectories()
         {
@@ -243,14 +326,18 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Services
 #if ANDROID
             try
             {
-                var downloads = Android.OS.Environment.GetExternalStoragePublicDirectory(Android.OS.Environment.DirectoryDownloads);
+                // The documents folder of the app in the external storage of the device. It
+                // needs no permission, but Android 11 and newer hide it from the file transfer
+                // of the device.
+                var context = Android.App.Application.Context;
+                var documents = context.GetExternalFilesDir(Android.OS.Environment.DirectoryDocuments);
 
-                if (downloads != null && !string.IsNullOrEmpty(downloads.Path))
-                    directories.Add(downloads.Path);
+                if (documents != null && !string.IsNullOrEmpty(documents.Path))
+                    directories.Add(documents.Path);
             }
             catch (Exception)
             {
-                // The public download folder is not available, fall through to the next location.
+                // The folder is not available, fall through to the next location.
             }
 #endif
 

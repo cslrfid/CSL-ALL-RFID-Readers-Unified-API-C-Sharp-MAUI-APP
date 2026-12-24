@@ -22,15 +22,18 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
     {
         private readonly IMauiDialogService _dialogService;
 
+        /// <summary>
+        /// True when the explanation of the location permission was already shown, so that the
+        /// explanation is not repeated every time the main menu appears.
+        /// </summary>
+        private bool _permissionExplained;
+
         public ViewModelMainMenu(IMauiDialogService dialogService)
         {
             _dialogService = dialogService ?? new MauiDialogService();
 
             // Initialize app version
             UpdateAppVersion();
-
-            // Request permissions on Android
-            GetPermission();
         }
 
         #region Properties
@@ -66,6 +69,11 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
             SetEvent(true);
 
             CheckConnection();
+
+            // The permissions are requested here and not in the constructor: the runtime
+            // permission dialog of Android needs the current Activity, and the Activity does not
+            // exist yet while the application object is built.
+            GetPermission();
 
             if (GlobalVariable._reader.rfid.GetModel() != MODEL.UNKNOWN)
                 GlobalVariable._reader.rfid.CancelAllSelectCriteria();
@@ -474,17 +482,28 @@ namespace CSLHandheldReader_C_Sharp_MAUIAPP.Maui.ViewModels
                 if (DeviceInfo.Platform != DevicePlatform.Android)
                     return;
 
-                if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted)
+                // The Bluetooth permissions of Android 12 and later are runtime permissions
+                // ("Nearby devices"). They are asked for right away, the same way the legacy
+                // Xamarin.Forms application did it in its MainActivity, so that the reader can
+                // be searched without another dialog.
+                await PermissionService.RequestBluetoothPermissionAsync();
+
+                if (await PermissionService.IsLocationPermissionGrantedAsync())
                     return;
 
-                await _dialogService.ShowAlertAsync(
-                    "This app collects location data in the background.  In terms of the features using this location data in the background, this App collects location data when it is reading temperature RFID tag in the “Magnus S3 with GPS for Advantech” page.  The purpose of this is to correlate the RFID tag with the actual GNSS location of the tag.  In other words, this is to track the physical location of the logistics item tagged with the RFID tag.",
-                    "Location Permission",
-                    "OK");
-
-                while (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+                if (!_permissionExplained)
                 {
-                    if (await Permissions.RequestAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted)
+                    _permissionExplained = true;
+
+                    await _dialogService.ShowAlertAsync(
+                        "This app collects location data in the background.  In terms of the features using this location data in the background, this App collects location data when it is reading temperature RFID tag in the “Magnus S3 with GPS for Advantech” page.  The purpose of this is to correlate the RFID tag with the actual GNSS location of the tag.  In other words, this is to track the physical location of the logistics item tagged with the RFID tag.",
+                        "Location Permission",
+                        "OK");
+                }
+
+                while (!await PermissionService.IsLocationPermissionGrantedAsync())
+                {
+                    if (!await PermissionService.RequestLocationPermissionAsync())
                     {
                         // Could show a message to user about why permission is needed
                         break;
