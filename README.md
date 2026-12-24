@@ -4,7 +4,7 @@
 ![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android%20%7C%20Windows-blue)
 ![Language](https://img.shields.io/badge/Language-C%23%20.NET%2010-512BD4)
 ![MAUI](https://img.shields.io/badge/MAUI-10.0.70-purple)
-![CSLibrary](https://img.shields.io/badge/CSLibrary2026-2.0.0--beta.2-orange)
+![CSLibrary](https://img.shields.io/badge/CSLibrary2026-2.0.0--beta.6-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 
