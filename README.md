@@ -1,10 +1,8 @@
-# CSL RFID Reader — C# .NET MAUI App
+# CSL ALL RFID Reader — C# .NET MAUI App
 
-CSL RFID Reader UI application for the CS710S / CS108 / CS203XL / CS463 handheld reader family, built with **C# and .NET MAUI**.
+CSL RFID Reader UI application for CS710S / CS108 / CS203XL / CS463 / CS468XJ reader, built with **C# and .NET MAUI**.
 
-This application demonstrates the programming interface made available on the CSL handheld readers for configuring, controlling and accessing the RFID reader. It is built on the unified **CSL callback-based API** ([`CSLibrary2026`](https://www.nuget.org/packages/CSLibrary2026)), which is applicable to both iPhone/iOS and Android environments.
-
-[Product Information](https://www.convergence.com.hk/CS710S/)
+This application demonstrates the programming interface made available on the CSL readers for configuring, controlling and accessing the RFID reader. It is built on the unified **CSL callback-based API** ([`CSLibrary2026`](https://www.nuget.org/packages/CSLibrary2026)), which is applicable to Windows, iPhone/iOS and Android environments.
 
 ## Status: replaces the Xamarin apps
 
@@ -17,7 +15,7 @@ This repository is the **.NET MAUI successor** of the two legacy Xamarin.Forms +
 
 The Xamarin sources are kept in this repository under `CSLRFIDReader-C-Sharp-MAUIAPP\Xamarin_CrossMVVM\` as the **porting reference**. That folder is excluded from compilation; the live application code is under `CSLRFIDReader-C-Sharp-MAUIAPP\MVVM\`.
 
-The unified CSLibrary API also removes the need for the per-reader, per-transport library variants that the two Xamarin apps had to carry separately.
+This Unified CSLibrary API also removes the need for the per-reader, per-transport library variants that the two Xamarin apps had to carry separately.
 
 ## Supported readers
 
