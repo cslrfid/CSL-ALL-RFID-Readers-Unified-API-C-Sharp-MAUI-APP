@@ -24,10 +24,9 @@ The unified CSLibrary API also removes the need for the per-reader, per-transpor
 | Reader | Connection |
 |---|---|
 | CS108 | Bluetooth LE |
-| CS468 | Bluetooth LE |
 | CS710S | Bluetooth LE |
 | CS203XL | Bluetooth LE / TCP/IP |
-| CS463, CS203X, CS468 / CS468INT / CS468X / CS468XJ | TCP/IP |
+| CS463, CS203X, CS468XJ | TCP/IP |
 
 The reader discovery and the protocol selection are handled by the library, so one build covers every model.
 
