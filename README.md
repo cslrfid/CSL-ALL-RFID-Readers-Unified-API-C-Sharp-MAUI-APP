@@ -1,5 +1,13 @@
 # CSL ALL RFID Reader — C# .NET MAUI App
 
+
+![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android%20%7C%20Windows-blue)
+![Language](https://img.shields.io/badge/Language-C%23%20.NET%2010-512BD4)
+![MAUI](https://img.shields.io/badge/MAUI-10.0.70-purple)
+![CSLibrary](https://img.shields.io/badge/CSLibrary2026-2.0.0--beta.2-orange)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+
 CSL RFID Reader UI application for CS710S / CS108 / CS203XL / CS463 / CS468XJ reader, built with **C# and .NET MAUI**.
 
 This application demonstrates the programming interface made available on the CSL readers for configuring, controlling and accessing the RFID reader. It is built on the unified **CSL callback-based API** ([`CSLibrary2026`](https://www.nuget.org/packages/CSLibrary2026)), which is applicable to Windows, iPhone/iOS and Android environments.
