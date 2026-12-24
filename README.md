@@ -21,7 +21,7 @@ This repository is the **.NET MAUI successor** of the two legacy Xamarin.Forms +
 | `C:\Projects\GitHub\CS710S-C-Sharp-APP-for-iOS-ANDROID-UWP` | CS710S over Bluetooth LE (plus UWP) | Superseded by this app |
 | `C:\Projects\GitHub\CS203XL-C-Sharp-APP-for-iOS-ANDROID-UWP` | CS203XL over TCP/IP (plus UWP) | Superseded by this app |
 
-The Xamarin sources are kept in this repository under `CSLRFIDReader-C-Sharp-MAUIAPP\Xamarin_CrossMVVM\` as the **porting reference**. That folder is excluded from compilation; the live application code is under `CSLRFIDReader-C-Sharp-MAUIAPP\MVVM\`.
+Just for reference, the Xamarin sources are kept in this repository under `CSLRFIDReader-C-Sharp-MAUIAPP\Xamarin_CrossMVVM\` as the **porting reference**. That folder is excluded from compilation; the live application code is under `CSLRFIDReader-C-Sharp-MAUIAPP\MVVM\`.
 
 This Unified CSLibrary API also removes the need for the per-reader, per-transport library variants that the two Xamarin apps had to carry separately.
 
